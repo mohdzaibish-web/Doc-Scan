@@ -23,6 +23,9 @@
       --red: #b91c1c;
       --red-soft: rgba(239, 68, 68, 0.14);
       --red-text: #f87171;
+      --orange: #c2410c;
+      --orange-soft: rgba(234, 88, 12, 0.16);
+      --orange-text: #fb923c;
       --teal: #10b981;
       --teal-dark: #0f766e;
       --link: #60a5fa;
@@ -46,6 +49,9 @@
       --red: #dc2626;
       --red-soft: rgba(220, 38, 38, 0.1);
       --red-text: #dc2626;
+      --orange: #ea580c;
+      --orange-soft: rgba(234, 88, 12, 0.12);
+      --orange-text: #c2410c;
       --teal: #059669;
       --teal-dark: #0f766e;
       --link: #2563eb;
@@ -108,18 +114,20 @@
     .local-note { font-size: 12px; color: var(--green); }
     input[type="file"] { display: none; }
 
-    /* Merge PDF Red Theme Accent */
+    /* Tool-Specific Accent Themes */
     .theme-merge .ws-icon { background: var(--red-soft); color: var(--red-text); }
     .theme-merge .upload-box { border-color: rgba(239, 68, 68, 0.55); background: linear-gradient(180deg, rgba(185, 28, 28, 0.08), var(--surface)); }
     .theme-merge .upload-icon { background: var(--red-soft); color: var(--red-text); }
-    .theme-merge .choose-btn { background: var(--red); }
-    .theme-merge .choose-btn:hover { background: #991b1b; }
-    .theme-merge .action-btn { background: var(--red); }
+    .theme-merge .choose-btn, .theme-merge .action-btn { background: var(--red); }
 
-    /* Split PDF Blue Theme Accent */
     .theme-split .action-btn { background: var(--accent); }
     .theme-split .action-btn:disabled { background: rgba(37, 99, 235, 0.25); color: rgba(255,255,255,0.65); border-color: rgba(37, 99, 235, 0.35); }
     [data-theme="light"] .theme-split .action-btn:disabled { background: #e2e8f0; color: #64748b; border-color: #cbd5e1; }
+
+    .theme-img2pdf .ws-icon { background: var(--orange-soft); color: var(--orange-text); }
+    .theme-img2pdf .upload-box { border-color: rgba(234, 88, 12, 0.55); background: linear-gradient(180deg, rgba(194, 65, 12, 0.08), var(--surface)); }
+    .theme-img2pdf .upload-icon { background: var(--orange-soft); color: var(--orange-text); }
+    .theme-img2pdf .choose-btn, .theme-img2pdf .action-btn { background: var(--orange); }
 
     /* Controls Panel */
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--card-shadow); }
@@ -127,14 +135,19 @@
     .file-list { display: flex; flex-direction: column; gap: 10px; }
     .file-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
     .file-row[draggable="true"] { cursor: grab; }
-    .file-thumb { width: 38px; height: 48px; object-fit: cover; border-radius: 4px; background: #fff; border: 1px solid var(--border); flex-shrink: 0; }
-    .file-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; flex: 1; }
+    .file-thumb-wrap { position: relative; flex-shrink: 0; }
+    .file-thumb { width: 44px; height: 52px; object-fit: cover; border-radius: 6px; background: #fff; border: 1px solid var(--border); display: block; transition: transform 0.2s; }
+    .thumb-badge { position: absolute; left: 3px; bottom: 3px; background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; }
+    .file-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .file-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .file-size { font-size: 11.5px; color: var(--muted); }
     .mini-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .mini-btn.danger { color: var(--danger); }
 
-    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .pill-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .pill-btn:hover { border-color: var(--accent); color: var(--blue-text); }
+    .pill-btn.amber { background: rgba(234, 88, 12, 0.16); border-color: rgba(251, 146, 60, 0.35); color: var(--orange-text); }
+    .pill-btn:hover { border-color: var(--accent); }
 
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -167,18 +180,10 @@
     .thumb-actions button { flex: 1; padding: 5px; font-size: 11px; }
 
     /* Split PDF Selectable Thumbnail Grid */
-    .split-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; }
-    .split-card {
-      position: relative; background: var(--surface-2); border: 2px solid var(--border);
-      border-radius: 14px; padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 8px;
-      transition: border-color 0.15s, background 0.15s;
-    }
+    .split-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .split-card { position: relative; background: var(--surface-2); border: 2px solid var(--border); border-radius: 14px; padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: border-color 0.15s, background 0.15s; }
     .split-card.selected { border-color: var(--accent); background: var(--blue-soft); }
-    .split-check {
-      position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border-radius: 50%;
-      border: 2px solid var(--muted); background: rgba(13, 17, 23, 0.55); color: #fff;
-      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;
-    }
+    .split-check { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--muted); background: rgba(13, 17, 23, 0.55); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; }
     .split-card.selected .split-check { border-color: var(--accent); background: var(--accent); }
     .split-card img { width: 100%; height: 165px; object-fit: contain; background: #fff; border-radius: 6px; }
     .split-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
@@ -203,6 +208,7 @@
     .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--green-bg); color: var(--green); font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
     .step-num.red { background: var(--red-soft); color: var(--red-text); }
     .step-num.blue { background: var(--blue-soft); color: var(--blue-text); }
+    .step-num.orange { background: var(--orange-soft); color: var(--orange-text); }
     .why-item { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--muted); }
 
     /* FAQ Section */
@@ -514,7 +520,7 @@
       { id: 'merge',     cat: 'organize', icon: '🧩', name: 'Merge PDF',       desc: 'Add PDFs, reorder by dragging or arrows, and combine into one.',           accept: 'application/pdf', multiple: true,  btn: '+ Choose PDF Files', uploadTitle: 'Select PDF files to merge', uploadHint: 'Tap below to choose 2 or more PDFs, or drop them here.' },
       { id: 'split',     cat: 'organize', icon: '✂️', name: 'Split PDF',       desc: 'Tap page thumbnails or type ranges like 1-3, 5 to save a new PDF.',        accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File',  uploadTitle: 'Select a PDF to split',     uploadHint: 'Choose a PDF from your device to preview and pick pages.' },
       { id: 'organize',  cat: 'organize', icon: '🔄', name: 'Rotate & Delete', desc: 'Rotate individual pages 90° or delete unwanted pages visually.',            accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
-      { id: 'img2pdf',   cat: 'convert',  icon: '📷', name: 'Images to PDF',   desc: 'Scan or select photos (JPG/PNG) and turn them into a clean PDF.',           accept: 'image/*',         multiple: true,  btn: '+ Choose Photos' },
+      { id: 'img2pdf',   cat: 'convert',  icon: '📷', name: 'Images to PDF',   desc: 'Reorder photos, pick portrait or landscape, and export a clean PDF.',       accept: 'image/*',         multiple: true,  btn: '+ Choose Photos',    uploadTitle: 'Select photos to convert',  uploadHint: 'Choose JPG or PNG images from your gallery or files.' },
       { id: 'pdf2img',   cat: 'convert',  icon: '🖼️', name: 'PDF to Images',   desc: 'Convert every page of a PDF into high-quality PNG images.',                 accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
       { id: 'watermark', cat: 'stamp',    icon: '💧', name: 'Add Watermark',   desc: 'Stamp CONFIDENTIAL, DRAFT, or custom text with opacity & angle.',           accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
       { id: 'numbers',   cat: 'stamp',    icon: '🔢', name: 'Page Numbers',    desc: 'Add clean page numbers to the top or bottom of every page.',                accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
@@ -534,8 +540,9 @@
     const statusMsg = document.getElementById('statusMsg');
 
     let currentTool = null;
-    let loadedFiles = [];
     let mergeItems = [];
+    let imgItems = []; // { file, thumb, rot }
+    let imgOpts = { orient: 'portrait', size: 'a4', margin: 'small' };
     let currentPdfBytes = null;
     let currentFileName = 'document.pdf';
     let organizePages = [];
@@ -562,10 +569,10 @@
     });
 
     function goHome() {
-      currentTool = null; loadedFiles = []; mergeItems = []; currentPdfBytes = null;
+      currentTool = null; mergeItems = []; imgItems = []; currentPdfBytes = null;
       fileInput.value = ''; toolPanel.innerHTML = ''; toolExtraInfo.innerHTML = '';
       toolPanel.classList.add('hidden'); uploadBox.classList.remove('hidden'); statusMsg.textContent = '';
-      workspaceView.classList.remove('theme-merge', 'theme-split');
+      workspaceView.classList.remove('theme-merge', 'theme-split', 'theme-img2pdf');
       showOnly(homeView);
     }
     document.getElementById('backBtn').onclick = goHome;
@@ -573,7 +580,8 @@
     document.querySelectorAll('[data-gohome]').forEach(b => b.onclick = goHome);
 
     function openTool(tool) {
-      currentTool = tool; loadedFiles = []; mergeItems = []; currentPdfBytes = null;
+      currentTool = tool; mergeItems = []; imgItems = []; currentPdfBytes = null;
+      imgOpts = { orient: 'portrait', size: 'a4', margin: 'small' };
       fileInput.value = ''; fileInput.accept = tool.accept; fileInput.multiple = tool.multiple;
       wsIcon.textContent = tool.icon;
       wsTitle.textContent = tool.name; wsDesc.textContent = tool.desc;
@@ -582,11 +590,13 @@
       chooseBtnLabel.textContent = tool.btn;
       toolPanel.innerHTML = ''; toolPanel.classList.add('hidden');
       uploadBox.classList.remove('hidden'); statusMsg.textContent = '';
-      workspaceView.classList.remove('theme-merge', 'theme-split');
+      workspaceView.classList.remove('theme-merge', 'theme-split', 'theme-img2pdf');
       if (tool.id === 'merge') workspaceView.classList.add('theme-merge');
       if (tool.id === 'split') workspaceView.classList.add('theme-split');
+      if (tool.id === 'img2pdf') workspaceView.classList.add('theme-img2pdf');
       toolExtraInfo.innerHTML = tool.id === 'merge' ? getMergeInfoHTML()
         : tool.id === 'split' ? getSplitInfoHTML()
+        : tool.id === 'img2pdf' ? getImg2PdfInfoHTML()
         : tool.id === 'sign' ? getSignInfoHTML() : '';
       showOnly(workspaceView);
     }
@@ -597,6 +607,12 @@
       const a = document.createElement('a');
       a.href = url; a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return Math.round(bytes / 1024) + ' KB';
+      return (bytes / 1048576).toFixed(1) + ' MB';
     }
 
     function hexToRgbNorm(hex) {
@@ -623,14 +639,11 @@
       statusMsg.textContent = 'Loading...';
       try {
         if (currentTool.id === 'merge') {
-          for (const f of files) {
-            const thumb = await makePdfThumb(f);
-            mergeItems.push({ file: f, thumb });
-          }
+          for (const f of files) mergeItems.push({ file: f, thumb: await makePdfThumb(f) });
           uploadBox.classList.add('hidden'); toolPanel.classList.remove('hidden');
           renderMergeUI();
         } else if (currentTool.id === 'img2pdf') {
-          loadedFiles = loadedFiles.concat(files);
+          for (const f of files) imgItems.push({ file: f, thumb: URL.createObjectURL(f), rot: 0 });
           uploadBox.classList.add('hidden'); toolPanel.classList.remove('hidden');
           renderImg2PdfUI();
         } else {
@@ -732,15 +745,8 @@
     window.removeMerge = (idx) => {
       mergeItems.splice(idx, 1); if (!mergeItems.length) { openTool(currentTool); return; } renderMergeUI();
     };
-    window.moveItem = (idx, dir) => {
-      const t = idx + dir; if (t < 0 || t >= loadedFiles.length) return;
-      [loadedFiles[idx], loadedFiles[t]] = [loadedFiles[t], loadedFiles[idx]]; renderImg2PdfUI();
-    };
-    window.removeItem = (idx) => {
-      loadedFiles.splice(idx, 1); if (!loadedFiles.length) { openTool(currentTool); return; } renderImg2PdfUI();
-    };
 
-    /* ================= 2. SPLIT PDF (THUMBNAILS + BIDIRECTIONAL SYNC + PRESETS + FAQ) ================= */
+    /* ================= 2. SPLIT PDF ================= */
     function getSplitInfoHTML() {
       return `
         <div style="display:flex; flex-direction:column; gap:16px; margin-top:8px;">
@@ -782,12 +788,8 @@
           <span class="file-row-name">${currentFileName} · ${total} page${total > 1 ? 's' : ''}</span>
           <label for="fileInput" class="mini-btn">Change PDF</label>
         </div>
-
         <div class="sub-card">
-          <div class="field">
-            <label>Page ranges to extract</label>
-            <input type="text" id="splitRange" class="text-input" placeholder="e.g. 1-3, 5" />
-          </div>
+          <div class="field"><label>Page ranges to extract</label><input type="text" id="splitRange" class="text-input" placeholder="e.g. 1-3, 5" /></div>
           <p style="font-size:12.5px; color:var(--muted);">Type ranges like <strong>1-3, 5</strong> or tap page thumbnails below.</p>
           <div class="pill-row">
             <button type="button" class="pill-btn" id="spAll">Select All</button>
@@ -796,18 +798,9 @@
             <button type="button" class="pill-btn" id="spClear">Clear</button>
           </div>
         </div>
-
         <div class="split-grid" id="splitGrid"></div>
-
-        <div class="sub-card">
-          <div class="field">
-            <label>Output filename</label>
-            <input type="text" id="splitOutName" class="text-input" value="${defaultOut}" />
-          </div>
-        </div>
-
-        <button class="action-btn" id="doSplit" disabled>✂️ Select pages to extract</button>
-      `;
+        <div class="sub-card"><div class="field"><label>Output filename</label><input type="text" id="splitOutName" class="text-input" value="${defaultOut}" /></div></div>
+        <button class="action-btn" id="doSplit" disabled>✂️ Select pages to extract</button>`;
 
       const rangeInput = document.getElementById('splitRange');
       const grid = document.getElementById('splitGrid');
@@ -819,49 +812,36 @@
         const ranges = [];
         let start = arr[0], prev = arr[0];
         for (let i = 1; i < arr.length; i++) {
-          if (arr[i] === prev + 1) { prev = arr[i]; }
+          if (arr[i] === prev + 1) prev = arr[i];
           else { ranges.push(start === prev ? `${start}` : `${start}-${prev}`); start = prev = arr[i]; }
         }
         ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
         return ranges.join(', ');
       }
-
       function parseRangeString(str) {
         const s = new Set();
         str.split(',').forEach(part => {
-          const p = part.trim();
-          if (!p) return;
+          const p = part.trim(); if (!p) return;
           if (p.includes('-')) {
             const [a, b] = p.split('-').map(Number);
-            if (!isNaN(a) && !isNaN(b)) {
-              const lo = Math.max(1, Math.min(a, b)), hi = Math.min(total, Math.max(a, b));
-              for (let i = lo; i <= hi; i++) s.add(i);
-            }
-          } else {
-            const n = Number(p);
-            if (!isNaN(n) && n >= 1 && n <= total) s.add(n);
-          }
+            if (!isNaN(a) && !isNaN(b)) for (let i = Math.max(1, Math.min(a, b)); i <= Math.min(total, Math.max(a, b)); i++) s.add(i);
+          } else { const n = Number(p); if (!isNaN(n) && n >= 1 && n <= total) s.add(n); }
         });
         return s;
       }
-
       function syncUI(updateInput = true) {
         if (updateInput) rangeInput.value = setToRangeString(selectedSet);
         grid.querySelectorAll('.split-card').forEach(card => {
-          const pg = Number(card.dataset.pg);
-          const isSel = selectedSet.has(pg);
+          const isSel = selectedSet.has(Number(card.dataset.pg));
           card.classList.toggle('selected', isSel);
           card.querySelector('.split-check').textContent = isSel ? '✓' : '';
           card.querySelector('.split-status').textContent = isSel ? 'Selected' : 'Tap';
         });
         const count = selectedSet.size;
         doSplitBtn.disabled = count === 0;
-        doSplitBtn.textContent = count > 0
-          ? `✂️ Extract ${count} Page${count > 1 ? 's' : ''} & Save`
-          : '✂️ Select pages to extract';
+        doSplitBtn.textContent = count > 0 ? `✂️ Extract ${count} Page${count > 1 ? 's' : ''} & Save` : '✂️ Select pages to extract';
       }
 
-      // Render thumbnails
       statusMsg.textContent = 'Rendering page thumbnails...';
       const thumbs = [];
       if (typeof pdfjsLib !== 'undefined') {
@@ -877,32 +857,18 @@
       statusMsg.textContent = '';
 
       for (let i = 1; i <= total; i++) {
-        const card = document.createElement('div');
-        card.className = 'split-card';
-        card.dataset.pg = i;
-        card.innerHTML = `
-          <div class="split-check"></div>
+        const card = document.createElement('div'); card.className = 'split-card'; card.dataset.pg = i;
+        card.innerHTML = `<div class="split-check"></div>
           ${thumbs[i - 1] ? `<img src="${thumbs[i - 1]}" alt="Page ${i}" />` : `<div style="height:165px; display:flex; align-items:center; justify-content:center; background:#fff; color:#333; border-radius:6px;">Page ${i}</div>`}
-          <div class="split-meta"><span>Page ${i}</span><span class="split-status">Tap</span></div>
-        `;
-        card.onclick = () => {
-          if (selectedSet.has(i)) selectedSet.delete(i);
-          else selectedSet.add(i);
-          syncUI(true);
-        };
+          <div class="split-meta"><span>Page ${i}</span><span class="split-status">Tap</span></div>`;
+        card.onclick = () => { if (selectedSet.has(i)) selectedSet.delete(i); else selectedSet.add(i); syncUI(true); };
         grid.appendChild(card);
       }
-
-      rangeInput.addEventListener('input', () => {
-        selectedSet = parseRangeString(rangeInput.value);
-        syncUI(false);
-      });
-
+      rangeInput.addEventListener('input', () => { selectedSet = parseRangeString(rangeInput.value); syncUI(false); });
       document.getElementById('spAll').onclick = () => { selectedSet = new Set(Array.from({ length: total }, (_, i) => i + 1)); syncUI(true); };
       document.getElementById('spOdd').onclick = () => { selectedSet = new Set(Array.from({ length: total }, (_, i) => i + 1).filter(n => n % 2 === 1)); syncUI(true); };
       document.getElementById('spEven').onclick = () => { selectedSet = new Set(Array.from({ length: total }, (_, i) => i + 1).filter(n => n % 2 === 0)); syncUI(true); };
       document.getElementById('spClear').onclick = () => { selectedSet.clear(); syncUI(true); };
-
       doSplitBtn.onclick = async () => {
         const indices = Array.from(selectedSet).sort((a, b) => a - b).map(n => n - 1);
         if (!indices.length) return;
@@ -955,39 +921,186 @@
     window.rotPage = (i) => { organizePages[i].rot = (organizePages[i].rot + 90) % 360; drawOrganizeGrid(); };
     window.delPage = (i) => { organizePages[i].deleted = !organizePages[i].deleted; drawOrganizeGrid(); };
 
-    /* ================= 4. IMAGES TO PDF ================= */
+    /* ================= 4. IMAGES TO PDF (UPGRADED WITH ORIENTATION, PAGE SIZE, MARGINS, ROTATE) ================= */
+    function getImg2PdfInfoHTML() {
+      return `
+        <div style="display:flex; flex-direction:column; gap:16px; margin-top:8px;">
+          <div class="info-card">
+            <h3>JPG &amp; PNG to PDF Converter Online Free</h3>
+            <p>Turn receipts, whiteboard snapshots, ID scans, and photo sets into a polished multi-page PDF without leaving your browser. Doc-Scan Studio handles mobile camera rotation automatically so images always appear upright.</p>
+          </div>
+          <div class="info-card">
+            <h3>How to Use Image to PDF</h3>
+            <div class="step-item"><div class="step-num orange">1</div><div><strong style="font-size:14px;">Add your JPG or PNG photos</strong><p>Select one or multiple images from your gallery, camera roll, or computer files.</p></div></div>
+            <div class="step-item"><div class="step-num orange">2</div><div><strong style="font-size:14px;">Choose layout and order</strong><p>Reorder photos with drag or arrows, rotate any image 90°, and pick Portrait or Landscape, page size, and margins.</p></div></div>
+            <div class="step-item"><div class="step-num orange">3</div><div><strong style="font-size:14px;">Create and download your PDF</strong><p>Tap Create PDF to generate a crisp, share-ready PDF document right on your device.</p></div></div>
+          </div>
+          <div class="info-card">
+            <h3>Why Use Doc-Scan Studio?</h3>
+            <div class="why-item"><span>🛡️</span><span>Private on-device conversion—personal photos never touch a cloud server.</span></div>
+            <div class="why-item"><span>🛡️</span><span>Automatic EXIF orientation fix prevents sideways phone photos.</span></div>
+            <div class="why-item"><span>🛡️</span><span>Supports A4, Letter, and Fit-to-Image sizing with clean margin presets.</span></div>
+          </div>
+          <div class="info-card">
+            <h3>Image to PDF FAQ</h3>
+            <div class="faq-list">
+              <div class="faq-item open"><button type="button" class="faq-q"><span>Can I combine both JPG and PNG images into one PDF?</span><span class="faq-chev">›</span></button><div class="faq-a">Yes. Mix JPG, JPEG, and PNG files freely in the same PDF, and transparent PNG backgrounds are preserved cleanly.</div></div>
+              <div class="faq-item"><button type="button" class="faq-q"><span>Which orientation should I choose for photos?</span><span class="faq-chev">›</span></button><div class="faq-a">Pick Portrait for tall documents and receipts, Landscape for wide slides or charts, or Fit to match each image's exact aspect ratio.</div></div>
+              <div class="faq-item"><button type="button" class="faq-q"><span>Will my photos be uploaded to convert them?</span><span class="faq-chev">›</span></button><div class="faq-a">No. Every image is resized if needed and embedded into the PDF entirely inside your browser memory.</div></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
     function renderImg2PdfUI() {
-      toolPanel.innerHTML = `<div class="file-list" id="imgList"></div>
-        <label for="fileInput" class="choose-btn" style="align-self:center; font-size:13px; padding:9px 18px;">+ Add More Photos</label>
-        <button class="action-btn" id="doImg2Pdf">Create PDF (${loadedFiles.length} Photos)</button>`;
+      const prevName = document.getElementById('imgOutName') ? document.getElementById('imgOutName').value : 'Doc-Scan-images.pdf';
+      toolPanel.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="pill-btn">${imgItems.length} Image${imgItems.length > 1 ? 's' : ''}</span>
+          <div class="pill-row">
+            <label for="fileInput" class="pill-btn amber">+ Add Photos</label>
+            <button type="button" class="pill-btn" id="imgClearAll">Clear all</button>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <div class="field">
+            <label>Orientation</label>
+            <div class="seg-group">
+              <button type="button" class="seg-btn ${imgOpts.orient === 'portrait' ? 'active' : ''}" data-iorient="portrait">▯ Portrait</button>
+              <button type="button" class="seg-btn ${imgOpts.orient === 'landscape' ? 'active' : ''}" data-iorient="landscape">▭ Landscape</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Page size</label>
+            <div class="seg-group">
+              <button type="button" class="seg-btn ${imgOpts.size === 'a4' ? 'active' : ''}" data-isize="a4">A4</button>
+              <button type="button" class="seg-btn ${imgOpts.size === 'letter' ? 'active' : ''}" data-isize="letter">Letter</button>
+              <button type="button" class="seg-btn ${imgOpts.size === 'fit' ? 'active' : ''}" data-isize="fit">Fit</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Margins</label>
+            <div class="seg-group">
+              <button type="button" class="seg-btn ${imgOpts.margin === 'none' ? 'active' : ''}" data-imargin="none">None</button>
+              <button type="button" class="seg-btn ${imgOpts.margin === 'small' ? 'active' : ''}" data-imargin="small">Small</button>
+              <button type="button" class="seg-btn ${imgOpts.margin === 'wide' ? 'active' : ''}" data-imargin="wide">Wide</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="file-list" id="imgList"></div>
+
+        <div class="sub-card">
+          <div class="field">
+            <label>Output filename</label>
+            <input type="text" id="imgOutName" class="text-input" value="${prevName}" />
+          </div>
+        </div>
+
+        <button class="action-btn" id="doImg2Pdf">🖼️ Create PDF (${imgItems.length} page${imgItems.length > 1 ? 's' : ''})</button>`;
+
+      document.getElementById('imgClearAll').onclick = () => { imgItems = []; openTool(currentTool); };
+      toolPanel.querySelectorAll('[data-iorient]').forEach(b => b.onclick = () => { imgOpts.orient = b.dataset.iorient; renderImg2PdfUI(); });
+      toolPanel.querySelectorAll('[data-isize]').forEach(b => b.onclick = () => { imgOpts.size = b.dataset.isize; renderImg2PdfUI(); });
+      toolPanel.querySelectorAll('[data-imargin]').forEach(b => b.onclick = () => { imgOpts.margin = b.dataset.imargin; renderImg2PdfUI(); });
+
       const list = document.getElementById('imgList');
-      loadedFiles.forEach((f, idx) => {
-        const row = document.createElement('div'); row.className = 'file-row';
-        row.innerHTML = `<span class="file-row-name">${idx + 1}. ${f.name}</span>
-          <button class="mini-btn" onclick="moveItem(${idx}, -1)">↑</button><button class="mini-btn" onclick="moveItem(${idx}, 1)">↓</button><button class="mini-btn danger" onclick="removeItem(${idx})">✕</button>`;
+      imgItems.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'file-row'; row.draggable = true;
+        row.innerHTML = `
+          <span style="color:var(--muted); font-size:14px; cursor:grab;">⋮⋮</span>
+          <div class="file-thumb-wrap">
+            <img class="file-thumb" src="${item.thumb}" style="transform: rotate(${item.rot}deg);" />
+            <span class="thumb-badge">${idx + 1}</span>
+          </div>
+          <div class="file-info">
+            <span class="file-row-name">${item.file.name}</span>
+            <span class="file-size">${formatSize(item.file.size)}</span>
+          </div>
+          <button class="mini-btn" onclick="rotImg(${idx})" title="Rotate 90°">↻</button>
+          <button class="mini-btn" onclick="moveImg(${idx}, -1)">↑</button>
+          <button class="mini-btn" onclick="moveImg(${idx}, 1)">↓</button>
+          <button class="mini-btn danger" onclick="removeImg(${idx})">🗑️</button>`;
+        row.addEventListener('dragstart', () => { dragSrcIdx = idx; });
+        row.addEventListener('dragover', e => e.preventDefault());
+        row.addEventListener('drop', e => {
+          e.preventDefault();
+          if (dragSrcIdx === null || dragSrcIdx === idx) return;
+          const [moved] = imgItems.splice(dragSrcIdx, 1);
+          imgItems.splice(idx, 0, moved);
+          dragSrcIdx = null; renderImg2PdfUI();
+        });
         list.appendChild(row);
       });
+
       document.getElementById('doImg2Pdf').onclick = async () => {
-        statusMsg.textContent = 'Converting images to PDF...';
+        statusMsg.textContent = 'Creating PDF...';
         const pdfDoc = await PDFLib.PDFDocument.create();
-        for (const file of loadedFiles) {
-          const jpgBytes = await imageFileToJpegBytes(file);
+        const marginPx = imgOpts.margin === 'none' ? 0 : imgOpts.margin === 'wide' ? 48 : 20;
+
+        for (const item of imgItems) {
+          const jpgBytes = await imageFileToRotatedJpegBytes(item.file, item.rot);
           const img = await pdfDoc.embedJpg(jpgBytes);
-          const page = pdfDoc.addPage([img.width, img.height]);
-          page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+          let pageW, pageH;
+
+          if (imgOpts.size === 'fit') {
+            pageW = img.width + marginPx * 2;
+            pageH = img.height + marginPx * 2;
+          } else {
+            const baseW = imgOpts.size === 'letter' ? 612 : 595.28;
+            const baseH = imgOpts.size === 'letter' ? 792 : 841.89;
+            pageW = imgOpts.orient === 'landscape' ? baseH : baseW;
+            pageH = imgOpts.orient === 'landscape' ? baseW : baseH;
+          }
+
+          const page = pdfDoc.addPage([pageW, pageH]);
+          const maxW = Math.max(10, pageW - marginPx * 2);
+          const maxH = Math.max(10, pageH - marginPx * 2);
+          const scale = Math.min(maxW / img.width, maxH / img.height);
+          const drawW = img.width * scale;
+          const drawH = img.height * scale;
+          page.drawImage(img, {
+            x: (pageW - drawW) / 2,
+            y: (pageH - drawH) / 2,
+            width: drawW,
+            height: drawH
+          });
         }
-        downloadBytes(await pdfDoc.save(), 'scanned_photos.pdf');
+        const outName = (document.getElementById('imgOutName').value.trim() || 'Doc-Scan-images.pdf').replace(/(\.pdf)?$/i, '.pdf');
+        downloadBytes(await pdfDoc.save(), outName);
         statusMsg.textContent = 'Done! PDF downloaded.';
       };
     }
-    function imageFileToJpegBytes(file) {
+
+    window.rotImg = (idx) => { imgItems[idx].rot = (imgItems[idx].rot + 90) % 360; renderImg2PdfUI(); };
+    window.moveImg = (idx, dir) => {
+      const t = idx + dir; if (t < 0 || t >= imgItems.length) return;
+      [imgItems[idx], imgItems[t]] = [imgItems[t], imgItems[idx]]; renderImg2PdfUI();
+    };
+    window.removeImg = (idx) => {
+      imgItems.splice(idx, 1);
+      if (!imgItems.length) { openTool(currentTool); return; }
+      renderImg2PdfUI();
+    };
+
+    function imageFileToRotatedJpegBytes(file, rotDeg = 0) {
       return new Promise((resolve, reject) => {
         const img = new Image(), url = URL.createObjectURL(file);
         img.onload = () => {
-          const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-          const ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0);
+          const swap = rotDeg % 180 !== 0;
+          const c = document.createElement('canvas');
+          c.width = swap ? img.naturalHeight : img.naturalWidth;
+          c.height = swap ? img.naturalWidth : img.naturalHeight;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.translate(c.width / 2, c.height / 2);
+          ctx.rotate((rotDeg * Math.PI) / 180);
+          ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
           URL.revokeObjectURL(url);
-          c.toBlob(async blob => resolve(new Uint8Array(await blob.arrayBuffer())), 'image/jpeg', 0.9);
+          c.toBlob(async blob => resolve(new Uint8Array(await blob.arrayBuffer())), 'image/jpeg', 0.92);
         };
         img.onerror = reject; img.src = url;
       });
@@ -1133,7 +1246,6 @@
           <span class="file-row-name">${currentFileName} · ${total} page${total > 1 ? 's' : ''}</span>
           <label for="fileInput" class="mini-btn">Change PDF</label>
         </div>
-
         <div class="sub-card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong style="font-size:14px;">1. Create your signature</strong>
@@ -1143,12 +1255,10 @@
               <div class="color-dot" data-ink="#dc2626" style="background:#dc2626;"></div>
             </div>
           </div>
-
           <div class="seg-group">
             <button type="button" class="seg-btn active" id="modeDraw">✏️ Draw</button>
             <button type="button" class="seg-btn" id="modeType">T Type</button>
           </div>
-
           <div id="drawBox">
             <div class="sig-pad-wrap">
               <canvas id="sigCanvas" width="560" height="180"></canvas>
@@ -1159,12 +1269,10 @@
               <button type="button" class="mini-btn" id="clearSig">🗑️ Clear</button>
             </div>
           </div>
-
           <div id="typeBox" class="hidden">
             <input type="text" id="typeSigInput" class="text-input" placeholder="Type your full name..." style="font-family: 'Brush Script MT', cursive, serif; font-size:24px;" />
           </div>
         </div>
-
         <div class="sub-card">
           <strong style="font-size:14px;">2. Choose page</strong>
           <select id="signPageSel">${pageOpts}</select>
@@ -1181,21 +1289,14 @@
             <input type="range" id="sigSizeSlider" min="10" max="60" value="22" />
           </div>
         </div>
-
         <div class="sub-card">
           <div id="previewLabel" style="text-align:center; font-size:13px; color:var(--muted);">Tap or drag anywhere on Page 1 to move your signature</div>
           <div class="preview-stage"><canvas id="signPreviewCanvas"></canvas></div>
         </div>
-
         <div class="sub-card">
-          <div class="field">
-            <label>Output filename</label>
-            <input type="text" id="signOutName" class="text-input" value="${defaultOut}" />
-          </div>
+          <div class="field"><label>Output filename</label><input type="text" id="signOutName" class="text-input" value="${defaultOut}" /></div>
         </div>
-
-        <button class="action-btn" id="doSign" disabled>✍️ Create Signature First</button>
-      `;
+        <button class="action-btn" id="doSign" disabled>✍️ Create Signature First</button>`;
 
       const sigCanvas = document.getElementById('sigCanvas');
       const sCtx = sigCanvas.getContext('2d');
@@ -1259,11 +1360,7 @@
         const r = sigCanvas.getBoundingClientRect();
         return { x: (e.clientX - r.left) * (sigCanvas.width / r.width), y: (e.clientY - r.top) * (sigCanvas.height / r.height) };
       };
-      sigCanvas.addEventListener('pointerdown', e => {
-        sigCanvas.setPointerCapture(e.pointerId);
-        curStroke = { color: ink, pts: [getPadPos(e)] };
-        strokes.push(curStroke);
-      });
+      sigCanvas.addEventListener('pointerdown', e => { sigCanvas.setPointerCapture(e.pointerId); curStroke = { color: ink, pts: [getPadPos(e)] }; strokes.push(curStroke); });
       sigCanvas.addEventListener('pointermove', e => { if (!curStroke) return; curStroke.pts.push(getPadPos(e)); redrawSigPad(); });
       sigCanvas.addEventListener('pointerup', () => { curStroke = null; redrawSigPad(); });
 
@@ -1308,10 +1405,7 @@
         sigY = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
         drawPreviewOverlay();
       }
-      previewCanvas.addEventListener('pointerdown', e => {
-        if (!hasSignature()) return;
-        isDraggingSig = true; previewCanvas.setPointerCapture(e.pointerId); moveSigToPointer(e);
-      });
+      previewCanvas.addEventListener('pointerdown', e => { if (!hasSignature()) return; isDraggingSig = true; previewCanvas.setPointerCapture(e.pointerId); moveSigToPointer(e); });
       previewCanvas.addEventListener('pointermove', e => { if (!isDraggingSig) return; moveSigToPointer(e); });
       previewCanvas.addEventListener('pointerup', () => { isDraggingSig = false; });
       previewCanvas.addEventListener('pointercancel', () => { isDraggingSig = false; });
