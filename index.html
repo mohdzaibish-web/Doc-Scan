@@ -18,6 +18,7 @@
       --muted: #94a3b8;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
+      --faq-open: #f87171;
       --green: #4ade80;
       --green-bg: rgba(34, 197, 94, 0.12);
       --danger: #ef4444;
@@ -32,6 +33,7 @@
       --muted: #475569;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
+      --faq-open: #dc2626;
       --green: #15803d;
       --green-bg: rgba(22, 163, 74, 0.1);
       --danger: #dc2626;
@@ -96,7 +98,7 @@
     }
 
     /* Main Layout */
-    main { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; flex: 1; }
+    main { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px 16px 36px; flex: 1; }
 
     /* Hero & Nav */
     .hero { text-align: center; padding: 12px 0 22px; }
@@ -223,7 +225,106 @@
       border-radius: 12px; touch-action: none; cursor: crosshair;
     }
 
-    footer { text-align: center; padding: 18px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); }
+    /* FAQ Section */
+    .faq-section {
+      margin-top: 38px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: var(--card-shadow);
+    }
+    .faq-section h2 { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+    .faq-intro { font-size: 14px; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+    .faq-intro strong { color: var(--text); }
+    .faq-list { display: flex; flex-direction: column; gap: 12px; }
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .faq-q {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 16px;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .faq-item.open .faq-q { color: var(--faq-open); }
+    .faq-chev {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--surface-2);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; flex-shrink: 0; transition: transform 0.2s;
+    }
+    .faq-item.open .faq-chev { transform: rotate(90deg); color: var(--faq-open); }
+    .faq-a {
+      display: none;
+      padding: 0 16px 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .faq-item.open .faq-a { display: block; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 16px 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+    }
+    .footer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-bg);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+    }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .footer-links button {
+      background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer;
+    }
+    .footer-links button:hover { color: var(--text); text-decoration: underline; }
+    .footer-dot { color: var(--border); }
+    .footer-copy { font-size: 12.5px; color: var(--muted); }
+
+    /* Info Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      max-width: 460px; width: 100%; padding: 22px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-card h3 { font-size: 18px; font-weight: 700; }
+    .modal-card p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
   </style>
 </head>
 <body>
@@ -259,6 +360,66 @@
       </div>
 
       <div class="tools-grid" id="toolsGrid"></div>
+
+      <!-- HOW IT WORKS & FAQ -->
+      <section class="faq-section" aria-label="How Doc-Scan Studio Works and FAQ">
+        <h2>How Doc-Scan Studio Works &amp; FAQ</h2>
+        <p class="faq-intro">
+          Unlike traditional PDF websites that send your documents to remote servers, Doc-Scan Studio processes everything right inside your browser using <strong>pdf-lib</strong> and <strong>PDF.js</strong>. That means instant results, complete privacy, and reliable offline support in your pocket.
+        </p>
+
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button type="button" class="faq-q">
+              <span>Are my PDF files uploaded to any server?</span>
+              <span class="faq-chev">›</span>
+            </button>
+            <div class="faq-a">
+              No. Every tool runs 100% inside your own browser using pdf-lib and PDF.js. Your PDFs, photos, and signatures never leave your device and are cleared from memory as soon as you close or refresh the tab.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span>Does Doc-Scan Studio work offline?</span>
+              <span class="faq-chev">›</span>
+            </button>
+            <div class="faq-a">
+              Yes. Once the page has loaded in your browser, all PDF processing happens locally on your phone or computer with no internet upload required.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span>Is Doc-Scan Studio free to use?</span>
+              <span class="faq-chev">›</span>
+            </button>
+            <div class="faq-a">
+              Yes, 100% free with no sign-up, no watermarks added by us, and no daily limits.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span>Is there a file size or page limit?</span>
+              <span class="faq-chev">›</span>
+            </button>
+            <div class="faq-a">
+              There is no artificial server limit. Because everything runs locally on your device, you can process large PDFs as long as your device's browser memory can handle them.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span>Can I install Doc-Scan Studio on my phone like an app?</span>
+              <span class="faq-chev">›</span>
+            </button>
+            <div class="faq-a">
+              Yes! Open this site in Chrome (Android) or Safari (iPhone), tap the browser menu, and select <strong>Add to Home screen</strong> to launch it anytime like a native app.
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
 
     <!-- WORKSPACE VIEW -->
@@ -285,7 +446,26 @@
     </section>
   </main>
 
-  <footer>Doc-Scan Studio • All files stay safely in your browser memory and are never uploaded.</footer>
+  <footer>
+    <div class="footer-pill">🔒 100% Private — Files Never Leave Your Device</div>
+    <div class="footer-links">
+      <button type="button" data-modal="privacy">Privacy Policy</button>
+      <span class="footer-dot">•</span>
+      <button type="button" data-modal="terms">Terms of Service</button>
+      <span class="footer-dot">•</span>
+      <button type="button" data-modal="contact">Contact Us</button>
+    </div>
+    <div class="footer-copy">© 2027 Doc-Scan Studio</div>
+  </footer>
+
+  <!-- Legal / Contact Modal -->
+  <div id="infoModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="modalTitle">Privacy Policy</h3>
+      <p id="modalBody"></p>
+      <button type="button" class="choose-btn" id="closeModal" style="align-self:flex-end; padding:9px 20px; font-size:13px;">Close</button>
+    </div>
+  </div>
 
   <script>
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -302,12 +482,46 @@
       metaTheme.content = mode === 'light' ? '#ffffff' : '#0d1117';
       localStorage.setItem('docscan-theme', mode);
     }
-
-    const savedTheme = localStorage.getItem('docscan-theme') || 'dark';
-    applyTheme(savedTheme);
-
+    applyTheme(localStorage.getItem('docscan-theme') || 'dark');
     btnLight.addEventListener('click', () => applyTheme('light'));
     btnDark.addEventListener('click', () => applyTheme('dark'));
+
+    /* ================= FAQ ACCORDION ================= */
+    document.querySelectorAll('.faq-q').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const wasOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+        if (!wasOpen) item.classList.add('open');
+      });
+    });
+
+    /* ================= FOOTER MODALS ================= */
+    const MODAL_CONTENT = {
+      privacy: {
+        title: 'Privacy Policy',
+        body: 'Doc-Scan Studio does not collect, store, or transmit any of your files. All PDF merging, splitting, converting, watermarking, and signing happen 100% locally inside your web browser memory.'
+      },
+      terms: {
+        title: 'Terms of Service',
+        body: 'Doc-Scan Studio is provided free of charge for personal and professional document tasks. Because files are processed locally on your device, you remain fully responsible for keeping backups of your original documents.'
+      },
+      contact: {
+        title: 'Contact Us',
+        body: 'Have a feature request or found a bug? Reach out via our GitHub repository at github.com/mohdzaibish-web/Doc-Scan.'
+      }
+    };
+    const infoModal = document.getElementById('infoModal');
+    document.querySelectorAll('[data-modal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const data = MODAL_CONTENT[btn.dataset.modal];
+        document.getElementById('modalTitle').textContent = data.title;
+        document.getElementById('modalBody').textContent = data.body;
+        infoModal.classList.remove('hidden');
+      });
+    });
+    document.getElementById('closeModal').onclick = () => infoModal.classList.add('hidden');
+    infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.classList.add('hidden'); });
 
     /* ================= TOOLS REGISTRY ================= */
     const TOOLS = [
