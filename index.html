@@ -18,6 +18,7 @@
       --muted: #94a3b8;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
+      --link: #60a5fa;
       --faq-open: #f87171;
       --green: #4ade80;
       --green-bg: rgba(34, 197, 94, 0.12);
@@ -33,6 +34,7 @@
       --muted: #475569;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
+      --link: #2563eb;
       --faq-open: #dc2626;
       --green: #15803d;
       --green-bg: rgba(22, 163, 74, 0.1);
@@ -274,8 +276,8 @@
     }
     .faq-item.open .faq-a { display: block; }
 
-    /* Terms of Service Full View */
-    .terms-card {
+    /* Legal Pages (Privacy Policy & Terms of Service) */
+    .legal-card {
       max-width: 740px;
       margin: 0 auto;
       background: var(--surface);
@@ -285,7 +287,7 @@
       box-shadow: var(--card-shadow);
       line-height: 1.65;
     }
-    .terms-top {
+    .legal-top {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       margin-bottom: 16px;
     }
@@ -295,18 +297,20 @@
       color: var(--muted); font-size: 12.5px; font-weight: 600;
       padding: 6px 12px; border-radius: 999px;
     }
-    .terms-back {
-      background: none; border: none; color: var(--accent);
+    .legal-back {
+      background: none; border: none; color: var(--link);
       font-size: 13.5px; font-weight: 600; cursor: pointer;
     }
-    .terms-card h1 { font-size: 26px; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.02em; }
-    .terms-intro { font-size: 14.5px; color: var(--muted); margin-bottom: 20px; }
-    .terms-card hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
-    .terms-card h2 { font-size: 17px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
-    .terms-card p { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
-    .terms-card strong { color: var(--text); }
-    .terms-card ul { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
-    .terms-card li { font-size: 14px; color: var(--muted); }
+    .legal-card h1 { font-size: 26px; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.02em; }
+    .legal-intro { font-size: 14.5px; color: var(--muted); margin-bottom: 20px; }
+    .legal-card hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+    .legal-card h2 { font-size: 17px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+    .legal-card p { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+    .legal-card strong { color: var(--text); }
+    .legal-card a { color: var(--link); text-decoration: none; font-weight: 600; }
+    .legal-card a:hover { text-decoration: underline; }
+    .legal-card ul { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+    .legal-card li { font-size: 14px; color: var(--muted); }
 
     /* Footer */
     footer {
@@ -345,7 +349,7 @@
     .footer-dot { color: var(--border); }
     .footer-copy { font-size: 12.5px; color: var(--muted); }
 
-    /* Info Modal */
+    /* Contact Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
@@ -476,15 +480,93 @@
       <div id="statusMsg" class="status"></div>
     </section>
 
+    <!-- PRIVACY POLICY VIEW -->
+    <section id="privacyView" class="legal-card hidden">
+      <div class="legal-top">
+        <div class="date-pill">🔒 Last updated: January 1, 2027</div>
+        <button type="button" class="legal-back" data-gohome>← Back to Tools</button>
+      </div>
+
+      <h1>Privacy Policy</h1>
+      <p class="legal-intro">
+        Your privacy is at the core of Doc-Scan Studio. All PDF and image processing happens <strong>100% locally on your device</strong> inside your web browser. Your files are never uploaded to, viewed by, transmitted to, or stored on any server.
+      </p>
+
+      <hr />
+
+      <div>
+        <h2>1. Zero Server Uploads — Local Processing Only</h2>
+        <p>
+          When you use any Doc-Scan Studio tool (Merge PDF, Split PDF, Images to PDF, Organize &amp; Rotate, PDF to Images, Sign PDF, Add Page Numbers, or Add Watermark), your documents and photos remain strictly inside your browser's local memory. Once you close or refresh the tab, those files are immediately cleared from memory.
+        </p>
+        <ul>
+          <li>We do <strong>not</strong> upload, transmit, inspect, copy, or store your PDFs, images, or drawn signatures on any remote server.</li>
+          <li>We do <strong>not</strong> require user accounts, passwords, or personal document submissions.</li>
+          <li>After initial load, Doc-Scan Studio caches its own application files locally via a service worker so the tools can run even while you are offline.</li>
+        </ul>
+      </div>
+
+      <hr />
+
+      <div>
+        <h2>2. Google AdSense &amp; Advertising Cookies</h2>
+        <p>
+          To keep Doc-Scan Studio free for everyone, we may display advertisements provided by <strong>Google AdSense</strong> and other third-party advertising partners.
+        </p>
+        <ul>
+          <li>Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites.</li>
+          <li>Google's use of advertising cookies enables it and its partners to serve ads to you based on your visit to Doc-Scan Studio and/or other sites on the Internet.</li>
+          <li>You may opt out of personalized advertising at any time by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a> or <a href="https://www.aboutads.info" target="_blank" rel="noopener">aboutads.info</a>.</li>
+          <li>Advertising partners do <strong>not</strong> have access to the contents of your PDFs, photos, or signatures.</li>
+        </ul>
+      </div>
+
+      <hr />
+
+      <div>
+        <h2>3. Basic Analytics &amp; Log Information</h2>
+        <p>
+          Our hosting provider or privacy-conscious basic analytics tools may collect standard, aggregated technical information such as browser type, device category, referring pages, approximate country/region, and error reports. This data is used solely to keep Doc-Scan Studio fast, reliable, and compatible across devices and is never tied to your documents.
+        </p>
+      </div>
+
+      <hr />
+
+      <div>
+        <h2>4. Local Browser Storage</h2>
+        <p>
+          Doc-Scan Studio uses your browser's built-in Cache Storage solely to store the app shell (scripts, styles, icons, and offline worker) so the Progressive Web App loads quickly and works offline. We do not store your processed files in cookies or localStorage.
+        </p>
+      </div>
+
+      <hr />
+
+      <div>
+        <h2>5. Children's Privacy</h2>
+        <p>
+          Doc-Scan Studio does not knowingly collect personally identifiable information from children under 13. If you believe a child has shared personal information with us via email, please contact us so we can promptly remove it.
+        </p>
+      </div>
+
+      <hr />
+
+      <div>
+        <h2>6. Changes to This Policy</h2>
+        <p>
+          We may update this Privacy Policy from time to time to reflect new features, legal requirements, or advertising updates. The revised date at the top of this page indicates the most recent update.
+        </p>
+      </div>
+    </section>
+
     <!-- TERMS OF SERVICE VIEW -->
-    <section id="termsView" class="terms-card hidden">
-      <div class="terms-top">
+    <section id="termsView" class="legal-card hidden">
+      <div class="legal-top">
         <div class="date-pill">📄 Last updated: January 1, 2027</div>
-        <button type="button" class="terms-back" id="termsBackBtn">← Back to Tools</button>
+        <button type="button" class="legal-back" data-gohome>← Back to Tools</button>
       </div>
 
       <h1>Terms of Service</h1>
-      <p class="terms-intro">
+      <p class="legal-intro">
         Welcome to Doc-Scan Studio. By accessing or using our website, Progressive Web App (PWA), or mobile app, you agree to these Terms of Service.
       </p>
 
@@ -555,20 +637,20 @@
   <footer>
     <div class="footer-pill">🔒 100% Private — Files Never Leave Your Device</div>
     <div class="footer-links">
-      <button type="button" data-modal="privacy">Privacy Policy</button>
+      <button type="button" id="openPrivacyBtn">Privacy Policy</button>
       <span class="footer-dot">•</span>
       <button type="button" id="openTermsBtn">Terms of Service</button>
       <span class="footer-dot">•</span>
-      <button type="button" data-modal="contact">Contact Us</button>
+      <button type="button" id="openContactBtn">Contact Us</button>
     </div>
     <div class="footer-copy">© 2027 Doc-Scan Studio</div>
   </footer>
 
-  <!-- Privacy / Contact Modal -->
+  <!-- Contact Modal -->
   <div id="infoModal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h3 id="modalTitle">Privacy Policy</h3>
-      <p id="modalBody"></p>
+      <h3>Contact Us</h3>
+      <p>Have a feature request or found a bug? Reach out via our GitHub repository at <strong>github.com/mohdzaibish-web/Doc-Scan</strong>.</p>
       <button type="button" class="choose-btn" id="closeModal" style="align-self:flex-end; padding:9px 20px; font-size:13px;">Close</button>
     </div>
   </div>
@@ -605,38 +687,21 @@
     /* ================= VIEWS & MODALS ================= */
     const homeView = document.getElementById('homeView');
     const workspaceView = document.getElementById('workspaceView');
+    const privacyView = document.getElementById('privacyView');
     const termsView = document.getElementById('termsView');
-
-    const MODAL_CONTENT = {
-      privacy: {
-        title: 'Privacy Policy',
-        body: 'Doc-Scan Studio does not collect, store, or transmit any of your files. All PDF merging, splitting, converting, watermarking, and signing happen 100% locally inside your web browser memory.'
-      },
-      contact: {
-        title: 'Contact Us',
-        body: 'Have a feature request or found a bug? Reach out via our GitHub repository at github.com/mohdzaibish-web/Doc-Scan.'
-      }
-    };
     const infoModal = document.getElementById('infoModal');
-    document.querySelectorAll('[data-modal]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const data = MODAL_CONTENT[btn.dataset.modal];
-        document.getElementById('modalTitle').textContent = data.title;
-        document.getElementById('modalBody').textContent = data.body;
-        infoModal.classList.remove('hidden');
-      });
-    });
-    document.getElementById('closeModal').onclick = () => infoModal.classList.add('hidden');
-    infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.classList.add('hidden'); });
 
-    function openTerms() {
-      homeView.classList.add('hidden');
-      workspaceView.classList.add('hidden');
-      termsView.classList.remove('hidden');
+    function showOnly(el) {
+      [homeView, workspaceView, privacyView, termsView].forEach(v => v.classList.add('hidden'));
+      el.classList.remove('hidden');
       window.scrollTo(0, 0);
     }
-    document.getElementById('openTermsBtn').onclick = openTerms;
-    document.getElementById('termsBackBtn').onclick = goHome;
+
+    document.getElementById('openPrivacyBtn').onclick = () => showOnly(privacyView);
+    document.getElementById('openTermsBtn').onclick = () => showOnly(termsView);
+    document.getElementById('openContactBtn').onclick = () => infoModal.classList.remove('hidden');
+    document.getElementById('closeModal').onclick = () => infoModal.classList.add('hidden');
+    infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.classList.add('hidden'); });
 
     /* ================= TOOLS REGISTRY ================= */
     const TOOLS = [
@@ -699,13 +764,11 @@
       toolPanel.classList.add('hidden');
       uploadBox.classList.remove('hidden');
       statusMsg.textContent = '';
-      workspaceView.classList.add('hidden');
-      termsView.classList.add('hidden');
-      homeView.classList.remove('hidden');
-      window.scrollTo(0, 0);
+      showOnly(homeView);
     }
     document.getElementById('backBtn').onclick = goHome;
     document.getElementById('brandHome').onclick = goHome;
+    document.querySelectorAll('[data-gohome]').forEach(b => b.onclick = goHome);
 
     function openTool(tool) {
       currentTool = tool;
@@ -722,10 +785,7 @@
       toolPanel.classList.add('hidden');
       uploadBox.classList.remove('hidden');
       statusMsg.textContent = '';
-      homeView.classList.add('hidden');
-      termsView.classList.add('hidden');
-      workspaceView.classList.remove('hidden');
-      window.scrollTo(0, 0);
+      showOnly(workspaceView);
     }
 
     function downloadBytes(bytes, filename) {
@@ -865,319 +925,4 @@
         const c = document.createElement('canvas');
         c.width = vp.width; c.height = vp.height;
         await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-        organizePages.push({ index: i - 1, rot: 0, deleted: false, thumb: c.toDataURL('image/jpeg', 0.75) });
-      }
-      drawOrganizeGrid();
-    }
-
-    function drawOrganizeGrid() {
-      toolPanel.innerHTML = `
-        <div class="file-row"><span class="file-row-name">${currentFileName}</span></div>
-        <div class="thumbs-grid" id="orgGrid"></div>
-        <button class="action-btn" id="doOrgSave">Save Updated PDF</button>
-      `;
-      const grid = document.getElementById('orgGrid');
-      organizePages.forEach((p, idx) => {
-        const card = document.createElement('div');
-        card.className = 'thumb-card' + (p.deleted ? ' deleted' : '');
-        card.innerHTML = `
-          <img src="${p.thumb}" style="transform: rotate(${p.rot}deg);" />
-          <div style="font-size:12px; color:var(--muted);">Page ${idx + 1}</div>
-          <div class="thumb-actions">
-            <button class="mini-btn" onclick="rotPage(${idx})">↻ 90°</button>
-            <button class="mini-btn danger" onclick="delPage(${idx})">${p.deleted ? 'Undo' : 'Del'}</button>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-      document.getElementById('doOrgSave').onclick = async () => {
-        const kept = organizePages.filter(p => !p.deleted);
-        if (!kept.length) { statusMsg.textContent = 'Keep at least 1 page.'; return; }
-        statusMsg.textContent = 'Building PDF...';
-        const src = await PDFLib.PDFDocument.load(currentPdfBytes);
-        const out = await PDFLib.PDFDocument.create();
-        for (const item of kept) {
-          const [pg] = await out.copyPages(src, [item.index]);
-          const cur = pg.getRotation().angle || 0;
-          pg.setRotation(PDFLib.degrees((cur + item.rot) % 360));
-          out.addPage(pg);
-        }
-        downloadBytes(await out.save(), currentFileName.replace(/\.pdf$/i, '') + '_edited.pdf');
-        statusMsg.textContent = 'Done! Updated PDF downloaded.';
-      };
-    }
-    window.rotPage = (i) => { organizePages[i].rot = (organizePages[i].rot + 90) % 360; drawOrganizeGrid(); };
-    window.delPage = (i) => { organizePages[i].deleted = !organizePages[i].deleted; drawOrganizeGrid(); };
-
-    /* ================= 4. IMAGES TO PDF ================= */
-    function renderImg2PdfUI() {
-      toolPanel.innerHTML = `
-        <div class="file-list" id="imgList"></div>
-        <label for="fileInput" class="choose-btn" style="align-self:center; font-size:13px; padding:9px 18px;">+ Add More Photos</label>
-        <button class="action-btn" id="doImg2Pdf">Create PDF (${loadedFiles.length} Photos)</button>
-      `;
-      const list = document.getElementById('imgList');
-      loadedFiles.forEach((f, idx) => {
-        const row = document.createElement('div');
-        row.className = 'file-row';
-        row.innerHTML = `
-          <span class="file-row-name">${idx + 1}. ${f.name}</span>
-          <button class="mini-btn" onclick="moveItem(${idx}, -1)">↑</button>
-          <button class="mini-btn" onclick="moveItem(${idx}, 1)">↓</button>
-          <button class="mini-btn danger" onclick="removeItem(${idx})">✕</button>
-        `;
-        list.appendChild(row);
-      });
-      document.getElementById('doImg2Pdf').onclick = async () => {
-        statusMsg.textContent = 'Converting images to PDF...';
-        const pdfDoc = await PDFLib.PDFDocument.create();
-        for (const file of loadedFiles) {
-          const jpgBytes = await imageFileToJpegBytes(file);
-          const img = await pdfDoc.embedJpg(jpgBytes);
-          const page = pdfDoc.addPage([img.width, img.height]);
-          page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
-        }
-        downloadBytes(await pdfDoc.save(), 'scanned_photos.pdf');
-        statusMsg.textContent = 'Done! PDF downloaded.';
-      };
-    }
-
-    function imageFileToJpegBytes(file) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        const url = URL.createObjectURL(file);
-        img.onload = () => {
-          const c = document.createElement('canvas');
-          c.width = img.naturalWidth; c.height = img.naturalHeight;
-          const ctx = c.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, c.width, c.height);
-          ctx.drawImage(img, 0, 0);
-          URL.revokeObjectURL(url);
-          c.toBlob(async blob => resolve(new Uint8Array(await blob.arrayBuffer())), 'image/jpeg', 0.9);
-        };
-        img.onerror = reject;
-        img.src = url;
-      });
-    }
-
-    /* ================= 5. PDF TO IMAGES ================= */
-    async function renderPdf2ImgUI() {
-      statusMsg.textContent = 'Converting PDF pages to PNG...';
-      const pdf = await pdfjsLib.getDocument({ data: currentPdfBytes.slice() }).promise;
-      toolPanel.innerHTML = `<div class="thumbs-grid" id="p2iGrid"></div>`;
-      const grid = document.getElementById('p2iGrid');
-
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const vp = page.getViewport({ scale: 1.8 });
-        const c = document.createElement('canvas');
-        c.width = vp.width; c.height = vp.height;
-        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-        const dataUrl = c.toDataURL('image/png');
-
-        const card = document.createElement('div');
-        card.className = 'thumb-card';
-        card.innerHTML = `
-          <img src="${dataUrl}" />
-          <a href="${dataUrl}" download="page_${i}.png" class="mini-btn" style="text-decoration:none; width:100%; text-align:center;">⬇ Page ${i} PNG</a>
-        `;
-        grid.appendChild(card);
-      }
-      statusMsg.textContent = `Converted ${pdf.numPages} page(s). Tap any page to download PNG.`;
-    }
-
-    /* ================= 6. ADD WATERMARK ================= */
-    function renderWatermarkUI() {
-      let wmColor = '#dc2626';
-      toolPanel.innerHTML = `
-        <div class="file-row"><span class="file-row-name">${currentFileName}</span></div>
-        <div class="field">
-          <label>Watermark Text</label>
-          <div class="presets">
-            <button type="button" class="preset-btn active" data-t="CONFIDENTIAL">CONFIDENTIAL</button>
-            <button type="button" class="preset-btn" data-t="DRAFT">DRAFT</button>
-            <button type="button" class="preset-btn" data-t="APPROVED">APPROVED</button>
-            <button type="button" class="preset-btn" data-t="COPY">COPY</button>
-          </div>
-          <input type="text" id="wmText" class="text-input" value="CONFIDENTIAL" />
-        </div>
-        <div class="field"><label><span>Size</span><span id="wmSizeV">48px</span></label><input type="range" id="wmSize" min="18" max="110" value="48" /></div>
-        <div class="field"><label><span>Opacity</span><span id="wmOpV">30%</span></label><input type="range" id="wmOp" min="5" max="100" value="30" /></div>
-        <div class="field"><label><span>Angle</span><span id="wmAngV">45°</span></label><input type="range" id="wmAng" min="-90" max="90" value="45" /></div>
-        <div class="field">
-          <label>Color</label>
-          <div class="color-row">
-            <div class="color-dot active" data-c="#dc2626" style="background:#dc2626;"></div>
-            <div class="color-dot" data-c="#2563eb" style="background:#2563eb;"></div>
-            <div class="color-dot" data-c="#475569" style="background:#475569;"></div>
-            <div class="color-dot" data-c="#000000" style="background:#000000; border:1px solid #475569;"></div>
-          </div>
-        </div>
-        <button class="action-btn" id="doWm">Apply Watermark & Download</button>
-      `;
-
-      toolPanel.querySelectorAll('.preset-btn').forEach(b => b.onclick = () => {
-        toolPanel.querySelectorAll('.preset-btn').forEach(x => x.classList.remove('active'));
-        b.classList.add('active');
-        document.getElementById('wmText').value = b.dataset.t;
-      });
-      toolPanel.querySelectorAll('.color-dot').forEach(d => d.onclick = () => {
-        toolPanel.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active'));
-        d.classList.add('active');
-        wmColor = d.dataset.c;
-      });
-      document.getElementById('wmSize').oninput = e => document.getElementById('wmSizeV').textContent = e.target.value + 'px';
-      document.getElementById('wmOp').oninput = e => document.getElementById('wmOpV').textContent = e.target.value + '%';
-      document.getElementById('wmAng').oninput = e => document.getElementById('wmAngV').textContent = e.target.value + '°';
-
-      document.getElementById('doWm').onclick = async () => {
-        const text = document.getElementById('wmText').value.trim();
-        if (!text) return;
-        statusMsg.textContent = 'Stamping watermark...';
-        const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
-        const pdfDoc = await PDFDocument.load(currentPdfBytes);
-        const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-        const size = Number(document.getElementById('wmSize').value);
-        const opacity = Number(document.getElementById('wmOp').value) / 100;
-        const angle = Number(document.getElementById('wmAng').value);
-        const c = hexToRgbNorm(wmColor);
-
-        for (const page of pdfDoc.getPages()) {
-          const { width, height } = page.getSize();
-          const tw = font.widthOfTextAtSize(text, size);
-          const rad = (angle * Math.PI) / 180;
-          page.drawText(text, {
-            x: width / 2 - (tw / 2) * Math.cos(rad),
-            y: height / 2 - (tw / 2) * Math.sin(rad),
-            size, font, color: rgb(c.r, c.g, c.b), opacity, rotate: degrees(angle)
-          });
-        }
-        downloadBytes(await pdfDoc.save(), currentFileName.replace(/\.pdf$/i, '') + '_watermarked.pdf');
-        statusMsg.textContent = 'Done! Watermarked PDF downloaded.';
-      };
-    }
-
-    /* ================= 7. PAGE NUMBERS ================= */
-    function renderNumbersUI() {
-      toolPanel.innerHTML = `
-        <div class="file-row"><span class="file-row-name">${currentFileName}</span></div>
-        <div class="field">
-          <label>Position</label>
-          <select id="numPos">
-            <option value="bc">Bottom Center</option>
-            <option value="br">Bottom Right</option>
-            <option value="tr">Top Right</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Format</label>
-          <select id="numFmt">
-            <option value="n">1, 2, 3</option>
-            <option value="page">Page 1, Page 2</option>
-            <option value="of">1 / N</option>
-          </select>
-        </div>
-        <button class="action-btn" id="doNum">Add Page Numbers & Download</button>
-      `;
-      document.getElementById('doNum').onclick = async () => {
-        statusMsg.textContent = 'Adding page numbers...';
-        const { PDFDocument, StandardFonts, rgb } = PDFLib;
-        const pdfDoc = await PDFDocument.load(currentPdfBytes);
-        const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-        const pages = pdfDoc.getPages();
-        const pos = document.getElementById('numPos').value;
-        const fmt = document.getElementById('numFmt').value;
-
-        pages.forEach((page, i) => {
-          const { width, height } = page.getSize();
-          const label = fmt === 'page' ? `Page ${i + 1}` : fmt === 'of' ? `${i + 1} / ${pages.length}` : `${i + 1}`;
-          const tw = font.widthOfTextAtSize(label, 12);
-          const x = pos === 'bc' ? (width - tw) / 2 : width - tw - 28;
-          const y = pos === 'tr' ? height - 28 : 22;
-          page.drawText(label, { x, y, size: 12, font, color: rgb(0.2, 0.2, 0.2) });
-        });
-        downloadBytes(await pdfDoc.save(), currentFileName.replace(/\.pdf$/i, '') + '_numbered.pdf');
-        statusMsg.textContent = 'Done! Numbered PDF downloaded.';
-      };
-    }
-
-    /* ================= 8. SIGN PDF ================= */
-    async function renderSignUI() {
-      const pdfDoc = await PDFLib.PDFDocument.load(currentPdfBytes);
-      const total = pdfDoc.getPageCount();
-      let ink = '#000000';
-      toolPanel.innerHTML = `
-        <div class="file-row"><span class="file-row-name">${currentFileName} (${total} pages)</span></div>
-        <div class="field">
-          <label>Draw Signature Below</label>
-          <canvas id="sigCanvas" width="560" height="180"></canvas>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
-            <div class="color-row">
-              <div class="color-dot active" data-ink="#000000" style="background:#000000; border:1px solid #64748b;"></div>
-              <div class="color-dot" data-ink="#1d4ed8" style="background:#1d4ed8;"></div>
-            </div>
-            <button type="button" class="mini-btn" id="clearSig">Clear</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>Place on Page (1 to ${total})</label>
-          <input type="number" id="sigPage" class="text-input" min="1" max="${total}" value="${total}" />
-        </div>
-        <div class="field">
-          <label>Position</label>
-          <select id="sigPos">
-            <option value="br">Bottom Right</option>
-            <option value="bl">Bottom Left</option>
-            <option value="bc">Bottom Center</option>
-          </select>
-        </div>
-        <button class="action-btn" id="doSign">Sign PDF & Download</button>
-      `;
-
-      const canvas = document.getElementById('sigCanvas');
-      const ctx = canvas.getContext('2d');
-      let drawing = false;
-
-      const getPos = e => {
-        const r = canvas.getBoundingClientRect();
-        return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
-      };
-      canvas.addEventListener('pointerdown', e => {
-        drawing = true; canvas.setPointerCapture(e.pointerId);
-        const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y);
-      });
-      canvas.addEventListener('pointermove', e => {
-        if (!drawing) return;
-        const p = getPos(e);
-        ctx.strokeStyle = ink; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.lineTo(p.x, p.y); ctx.stroke();
-      });
-      canvas.addEventListener('pointerup', () => drawing = false);
-
-      document.getElementById('clearSig').onclick = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
-      toolPanel.querySelectorAll('.color-dot').forEach(d => d.onclick = () => {
-        toolPanel.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active'));
-        d.classList.add('active'); ink = d.dataset.ink;
-      });
-
-      document.getElementById('doSign').onclick = async () => {
-        statusMsg.textContent = 'Applying signature...';
-        const pngData = await fetch(canvas.toDataURL('image/png')).then(r => r.arrayBuffer());
-        const doc = await PDFLib.PDFDocument.load(currentPdfBytes);
-        const sigImg = await doc.embedPng(pngData);
-        const pgIdx = Math.max(0, Math.min(doc.getPageCount() - 1, Number(document.getElementById('sigPage').value) - 1));
-        const page = doc.getPages()[pgIdx];
-        const { width } = page.getSize();
-        const sigW = 160, sigH = (sigImg.height / sigImg.width) * sigW;
-        const pos = document.getElementById('sigPos').value;
-        const x = pos === 'bl' ? 36 : pos === 'bc' ? (width - sigW) / 2 : width - sigW - 36;
-        page.drawImage(sigImg, { x, y: 40, width: sigW, height: sigH });
-
-        downloadBytes(await doc.save(), currentFileName.replace(/\.pdf$/i, '') + '_signed.pdf');
-        statusMsg.textContent = 'Done! Signed PDF downloaded.';
-      };
-    }
-  </script>
-</body>
-</html>
+        organizePages
