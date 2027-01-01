@@ -92,13 +92,11 @@
       gap: 4px;
       transition: background 0.15s, color 0.15s;
     }
-    .theme-opt.active {
-      background: var(--accent);
-      color: #ffffff;
-    }
+    .theme-opt.active { background: var(--accent); color: #ffffff; }
 
     /* Main Layout */
     main { width: 100%; max-width: 960px; margin: 0 auto; padding: 20px 16px 36px; flex: 1; }
+    .hidden { display: none !important; }
 
     /* Hero & Nav */
     .hero { text-align: center; padding: 12px 0 22px; }
@@ -132,7 +130,6 @@
     .tool-card p { font-size: 13px; color: var(--muted); line-height: 1.4; }
 
     /* Tool Workspace View */
-    .hidden { display: none !important; }
     .workspace-shell { max-width: 660px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
     .tool-header { display: flex; align-items: flex-start; gap: 12px; }
     .back-btn {
@@ -277,6 +274,40 @@
     }
     .faq-item.open .faq-a { display: block; }
 
+    /* Terms of Service Full View */
+    .terms-card {
+      max-width: 740px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: var(--card-shadow);
+      line-height: 1.65;
+    }
+    .terms-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .date-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--muted); font-size: 12.5px; font-weight: 600;
+      padding: 6px 12px; border-radius: 999px;
+    }
+    .terms-back {
+      background: none; border: none; color: var(--accent);
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .terms-card h1 { font-size: 26px; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.02em; }
+    .terms-intro { font-size: 14.5px; color: var(--muted); margin-bottom: 20px; }
+    .terms-card hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+    .terms-card h2 { font-size: 17px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+    .terms-card p { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+    .terms-card strong { color: var(--text); }
+    .terms-card ul { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+    .terms-card li { font-size: 14px; color: var(--muted); }
+
     /* Footer */
     footer {
       border-top: 1px solid var(--border);
@@ -355,7 +386,7 @@
           <button class="cat-btn active" data-cat="all">All Tools (8)</button>
           <button class="cat-btn" data-cat="organize">Organize</button>
           <button class="cat-btn" data-cat="convert">Convert</button>
-          <button class="cat-btn" data-cat="stamp">Stamp & Sign</button>
+          <button class="cat-btn" data-cat="stamp">Stamp &amp; Sign</button>
         </div>
       </div>
 
@@ -444,6 +475,81 @@
       <div id="toolPanel" class="panel hidden"></div>
       <div id="statusMsg" class="status"></div>
     </section>
+
+    <!-- TERMS OF SERVICE VIEW -->
+    <section id="termsView" class="terms-card hidden">
+      <div class="terms-top">
+        <div class="date-pill">📄 Last updated: January 1, 2027</div>
+        <button type="button" class="terms-back" id="termsBackBtn">← Back to Tools</button>
+      </div>
+
+      <h1>Terms of Service</h1>
+      <p class="terms-intro">
+        Welcome to Doc-Scan Studio. By accessing or using our website, Progressive Web App (PWA), or mobile app, you agree to these Terms of Service.
+      </p>
+
+      <hr />
+
+      <div>
+        <h2>1. Use of Doc-Scan Studio Tools</h2>
+        <p>
+          Doc-Scan Studio provides free, client-side PDF utility tools for both <strong>personal and professional use</strong>. Because processing runs locally in your browser, you remain the sole owner and custodian of all documents and images you open or create.
+        </p>
+        <ul>
+          <li>You agree to use Doc-Scan Studio only for lawful purposes and on files you have the legal right to modify, convert, or distribute.</li>
+          <li>You agree not to attempt to disrupt, reverse-engineer, scrape, or abuse the hosting infrastructure serving Doc-Scan Studio.</li>
+        </ul>
+      </div>
+
+      <hr />
+
+      <div>
+        <h2>2. Provided “As-Is” Without Warranties</h2>
+        <p>
+          All Doc-Scan Studio tools and services are provided on an <strong>“as-is”</strong> and <strong>“as-available”</strong> basis without warranties of any kind, whether express or implied, including fitness for a particular purpose, accuracy, or uninterrupted availability.
+        </p>
+        <ul>
+          <li>Please keep backup copies of important original documents before editing, merging, splitting, rotating, signing, or watermarking them.</li>
+          <li>Drawn or typed signatures placed using Sign PDF are visual image annotations and do <strong>not</strong> constitute cryptographic digital certificates. Please verify whether a visual signature satisfies legal requirements in your jurisdiction.</li>
+        </ul>
+      </div>
+
+      <hr />
+
+      <div>
+        <h2>3. Limitation of Liability</h2>
+        <p>
+          To the fullest extent permitted by law, Doc-Scan Studio and its creators shall not be liable for any direct, indirect, incidental, consequential, or special damages arising from your use of or inability to use the service, including any unintended formatting changes, data loss, or device performance issues caused by very large files.
+        </p>
+      </div>
+
+      <hr />
+
+      <div>
+        <h2>4. Third-Party Links &amp; Advertising</h2>
+        <p>
+          Doc-Scan Studio may display advertisements or links to third-party services (such as Google AdSense). We are not responsible for the content, privacy practices, or terms of third-party websites or advertisers.
+        </p>
+      </div>
+
+      <hr />
+
+      <div>
+        <h2>5. Intellectual Property</h2>
+        <p>
+          The Doc-Scan Studio name, logo, app icon, interface design, and original application code are protected by applicable intellectual property laws. You retain full rights to every document and image you process using Doc-Scan Studio.
+        </p>
+      </div>
+
+      <hr />
+
+      <div>
+        <h2>6. Changes to These Terms</h2>
+        <p>
+          We may update these Terms of Service occasionally. Continued use of Doc-Scan Studio after updates are posted constitutes acceptance of the revised terms.
+        </p>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -451,14 +557,14 @@
     <div class="footer-links">
       <button type="button" data-modal="privacy">Privacy Policy</button>
       <span class="footer-dot">•</span>
-      <button type="button" data-modal="terms">Terms of Service</button>
+      <button type="button" id="openTermsBtn">Terms of Service</button>
       <span class="footer-dot">•</span>
       <button type="button" data-modal="contact">Contact Us</button>
     </div>
     <div class="footer-copy">© 2027 Doc-Scan Studio</div>
   </footer>
 
-  <!-- Legal / Contact Modal -->
+  <!-- Privacy / Contact Modal -->
   <div id="infoModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3 id="modalTitle">Privacy Policy</h3>
@@ -496,15 +602,15 @@
       });
     });
 
-    /* ================= FOOTER MODALS ================= */
+    /* ================= VIEWS & MODALS ================= */
+    const homeView = document.getElementById('homeView');
+    const workspaceView = document.getElementById('workspaceView');
+    const termsView = document.getElementById('termsView');
+
     const MODAL_CONTENT = {
       privacy: {
         title: 'Privacy Policy',
         body: 'Doc-Scan Studio does not collect, store, or transmit any of your files. All PDF merging, splitting, converting, watermarking, and signing happen 100% locally inside your web browser memory.'
-      },
-      terms: {
-        title: 'Terms of Service',
-        body: 'Doc-Scan Studio is provided free of charge for personal and professional document tasks. Because files are processed locally on your device, you remain fully responsible for keeping backups of your original documents.'
       },
       contact: {
         title: 'Contact Us',
@@ -523,6 +629,15 @@
     document.getElementById('closeModal').onclick = () => infoModal.classList.add('hidden');
     infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.classList.add('hidden'); });
 
+    function openTerms() {
+      homeView.classList.add('hidden');
+      workspaceView.classList.add('hidden');
+      termsView.classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+    document.getElementById('openTermsBtn').onclick = openTerms;
+    document.getElementById('termsBackBtn').onclick = goHome;
+
     /* ================= TOOLS REGISTRY ================= */
     const TOOLS = [
       { id: 'merge',     cat: 'organize', icon: '🧩', name: 'Merge PDF',       desc: 'Combine multiple PDF files into one single document in any order.', accept: 'application/pdf', multiple: true,  btn: '+ Choose PDF Files' },
@@ -535,8 +650,6 @@
       { id: 'sign',      cat: 'stamp',    icon: '✍️', name: 'Sign PDF',        desc: 'Draw your signature with finger or mouse and place it on any page.', accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' }
     ];
 
-    const homeView = document.getElementById('homeView');
-    const workspaceView = document.getElementById('workspaceView');
     const toolsGrid = document.getElementById('toolsGrid');
     const wsTitle = document.getElementById('wsTitle');
     const wsDesc = document.getElementById('wsDesc');
@@ -587,7 +700,9 @@
       uploadBox.classList.remove('hidden');
       statusMsg.textContent = '';
       workspaceView.classList.add('hidden');
+      termsView.classList.add('hidden');
       homeView.classList.remove('hidden');
+      window.scrollTo(0, 0);
     }
     document.getElementById('backBtn').onclick = goHome;
     document.getElementById('brandHome').onclick = goHome;
@@ -608,6 +723,7 @@
       uploadBox.classList.remove('hidden');
       statusMsg.textContent = '';
       homeView.classList.add('hidden');
+      termsView.classList.add('hidden');
       workspaceView.classList.remove('hidden');
       window.scrollTo(0, 0);
     }
