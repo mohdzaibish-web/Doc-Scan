@@ -1,1029 +1,135 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg" />
-  <title>Free Doc Scanner Pro</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
-    header { padding: 12px 14px; background: #1e293b; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #334155; }
-    #docName { flex: 1; background: #0f172a; border: 1px solid #334155; color: #f8fafc; padding: 7px 10px; border-radius: 8px; font-size: 14px; font-weight: 600; min-width: 0; }
-    .badge { font-size: 12px; background: #2563eb; padding: 5px 10px; border-radius: 999px; white-space: nowrap; font-weight: 600; }
-    .modes { display: grid; grid-template-columns: repeat(3, 1fr); background: #1e293b; padding: 6px; gap: 6px; border-bottom: 1px solid #334155; }
-    .mode-btn { padding: 9px 6px; border: none; border-radius: 8px; background: transparent; color: #94a3b8; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .mode-btn.active { background: #2563eb; color: #fff; }
-    main { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 12px; max-width: 600px; width: 100%; margin: 0 auto; }
-    .status-banner { background: #1e3a8a; color: #dbeafe; padding: 9px 12px; border-radius: 8px; font-size: 13px; text-align: center; font-weight: 600; }
-    .btn-row { display: flex; gap: 8px; }
-    .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    button, .file-btn {
-      flex: 1; padding: 11px 10px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600;
-      cursor: pointer; text-align: center; background: #2563eb; color: #fff;
-    }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-secondary { background: #334155; }
-    .btn-success { background: #16a34a; }
-    .btn-purple { background: #7c3aed; }
-    .btn-amber { background: #d97706; }
-    .btn-teal { background: #0d9488; }
-    input[type="file"] { display: none; }
-    .stage {
-      background: #1e293b; border: 1px dashed #475569; border-radius: 12px; min-height: 240px;
-      display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; padding: 8px;
-    }
-    canvas { max-width: 100%; max-height: 50vh; touch-action: none; border-radius: 6px; }
-    .placeholder { color: #94a3b8; text-align: center; font-size: 14px; padding: 18px; line-height: 1.5; }
-    .filters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .filter-btn { padding: 8px 2px; font-size: 11px; background: #1e293b; border: 1px solid #334155; color: #cbd5e1; border-radius: 8px; }
-    .filter-btn.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
-    .stamp-panel { background: #1e293b; border: 1px solid #3b82f6; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
-    .slider-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #cbd5e1; }
-    .slider-row input { flex: 1; accent-color: #3b82f6; }
-    .pages-bar { display: flex; gap: 10px; overflow-x: auto; padding: 6px 0; }
-    .page-card { position: relative; flex: 0 0 84px; height: 114px; border-radius: 8px; overflow: hidden; border: 2px solid #334155; background: #000; display: flex; flex-direction: column; }
-    .page-card img { width: 100%; height: 86px; object-fit: cover; }
-    .page-controls { display: flex; height: 28px; background: #1e293b; }
-    .page-controls button { flex: 1; padding: 0; font-size: 12px; border-radius: 0; background: #1e293b; color: #e2e8f0; border-right: 1px solid #334155; }
-    .page-controls button:last-child { border-right: none; color: #f87171; }
-    .page-num { position: absolute; top: 3px; left: 4px; font-size: 10px; background: rgba(0,0,0,0.75); padding: 1px 5px; border-radius: 4px; }
-    .export-panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
-    .quality-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #94a3b8; }
-    .size-est { color: #38bdf8; font-weight: 700; }
-    .quality-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .quality-btn { padding: 8px 6px; font-size: 12px; background: #0f172a; border: 1px solid #334155; color: #cbd5e1; border-radius: 8px; }
-    .quality-btn.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
-    .hidden { display: none !important; }
-    .hint { font-size: 12px; color: #94a3b8; text-align: center; }
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .modal-box { background: #1e293b; border-radius: 12px; padding: 16px; width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 12px; }
-    .modal-box textarea { width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 15px; }
-    #ocrText { height: 200px; }
-    #textStampInput { height: 84px; resize: vertical; }
-    #sigPadCanvas { width: 100%; height: 190px; background: #ffffff; border-radius: 8px; border: 2px solid #475569; touch-action: none; }
-    .ink-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #cbd5e1; flex-wrap: wrap; }
-    .ink-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; flex: 0 0 28px; padding: 0; }
-    .ink-dot.active { border-color: #38bdf8; transform: scale(1.12); }
-    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip { flex: 0 0 auto; padding: 6px 10px; font-size: 12px; border-radius: 999px; background: #0f172a; border: 1px solid #475569; color: #e2e8f0; }
-    .bold-toggle { flex: 0 0 auto; margin-left: auto; padding: 6px 12px; font-size: 12px; border-radius: 8px; background: #0f172a; border: 1px solid #475569; color: #cbd5e1; }
-    .bold-toggle.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F6F4EF" id="metaThemeColor" />
+  <meta name="description" content="FolioKit is a fast, private, browser-based PDF studio. Merge, split, convert, organize, sign, number, and watermark PDFs 100% locally on your device with zero uploads." />
+  <title>FolioKit — Private PDF Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23C9381E'/%3E%3Cpath d='M9 7h9.5L23 11.5V24a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V7Z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M18.5 7v4.5H23' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16.5h7M12.5 20.5h4.5' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+ 
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+ 
+  <link rel="stylesheet" href="styles.css" />
+ 
+  <!-- Local vendored PDF engines: zero external requests for documents -->
+  <script src="vendor/pdf-lib.min.js" defer></script>
+  <script src="vendor/pdf.min.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/tools-pdf.js" defer></script>
+  <script src="js/app.js" defer></script>
 </head>
 <body>
-  <header>
-    <input type="text" id="docName" value="Scan_Document" aria-label="PDF File Name" />
-    <span class="badge" id="pageCount">0 Pages</span>
+  <a href="#mainContent" class="skip-link">Skip to content</a>
+ 
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#/" class="brand" aria-label="FolioKit Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M5 3.5h9.2L19 8.3V20a.5.5 0 0 1-.5.5H5.5A.5.5 0 0 1 5 20V3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14 3.5v5h5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M8.5 13h7M8.5 16.5h4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">FolioKit</span>
+      </a>
+ 
+      <nav class="header-nav" aria-label="Primary categories">
+        <button type="button" class="nav-link" data-nav-cat="all">All Tools</button>
+        <button type="button" class="nav-link" data-nav-cat="organize">Organize</button>
+        <button type="button" class="nav-link" data-nav-cat="convert">Convert</button>
+        <button type="button" class="nav-link" data-nav-cat="stamp">Stamp</button>
+      </nav>
+ 
+      <div class="header-actions">
+        <span class="privacy-note" title="All files are processed in browser memory and never uploaded">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2.5 5 5.5v6.2c0 4.6 3 8.4 7 9.8 4-1.4 7-5.2 7-9.8V5.5l-7-3Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="m9.2 12.1 2 2 3.8-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="privacy-text">Local only</span>
+        </span>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Switch to dark theme" title="Toggle theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.2 14.7A8.3 8.3 0 0 1 9.3 3.8a8.5 8.5 0 1 0 10.9 10.9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
   </header>
-
-  <nav class="modes">
-    <button class="mode-btn active" data-mode="doc">Scan Doc</button>
-    <button class="mode-btn" data-mode="id">Scan ID</button>
-    <button class="mode-btn" data-mode="file">Scan File</button>
-  </nav>
-
-  <main>
-    <div class="status-banner hidden" id="modeBanner"></div>
-
-    <div class="btn-row" id="docInputs">
-      <label class="file-btn">
-        Take Photo
-        <input type="file" id="cameraInput" accept="image/*" capture="environment" />
-      </label>
-      <label class="file-btn btn-secondary">
-        Gallery
-        <input type="file" id="galleryInput" accept="image/*" />
-      </label>
-    </div>
-
-    <div class="btn-row hidden" id="fileInputs">
-      <label class="file-btn btn-purple">
-        Import PDF or Images
-        <input type="file" id="fileImportInput" accept="application/pdf,image/*" multiple />
-      </label>
-    </div>
-
-    <div class="stage">
-      <div class="placeholder" id="placeholder">
-        Tap <b>Take Photo</b> to scan a document.<br/>Auto-detects edges & lets you adjust corners.
-      </div>
-      <canvas id="cropCanvas" class="hidden"></canvas>
-      <canvas id="resultCanvas" class="hidden"></canvas>
-    </div>
-
-    <p class="hint hidden" id="cropHint">Drag the 4 blue circles to fit the document.</p>
-
-    <div class="btn-row hidden" id="cropTools">
-      <button class="btn-secondary" id="autoDetectBtn">Auto-Detect</button>
-      <button class="btn-secondary" id="fullPageBtn">Full Page</button>
-    </div>
-
-    <div class="btn-row hidden" id="cropActions">
-      <button class="btn-secondary" id="cancelCropBtn">Cancel</button>
-      <button class="btn-success" id="applyCropBtn">Flatten Page</button>
-    </div>
-
-    <div class="filters hidden" id="filterBar">
-      <button class="filter-btn" data-filter="original">Original</button>
-      <button class="filter-btn active" data-filter="enhance">Auto Color</button>
-      <button class="filter-btn" data-filter="clean">Clean Doc</button>
-      <button class="filter-btn" data-filter="gray">Gray</button>
-      <button class="filter-btn" data-filter="bw">B & W</button>
-    </div>
-
-    <!-- Live Stamp Placement Controls (Signature + Text/Date) -->
-    <div class="stamp-panel hidden" id="stampPlaceBar">
-      <p class="hint" id="stampPlaceHint" style="color:#93c5fd;">Drag directly on the page to position.</p>
-      <div class="slider-row">
-        <span>Size</span>
-        <input type="range" id="stampSizeSlider" min="6" max="80" value="30" />
-      </div>
-      <div class="btn-row">
-        <button class="btn-secondary" id="cancelStampBtn">Cancel</button>
-        <button class="btn-secondary" id="editStampBtn">Redraw</button>
-        <button class="btn-success" id="applyStampBtn">Stamp</button>
-      </div>
-    </div>
-
-    <div class="tools-grid hidden" id="resultTools">
-      <button class="btn-amber" id="signBtn">Sign Page</button>
-      <button class="btn-teal" id="textStampBtn">Add Text / Date</button>
-      <button class="btn-secondary" id="rotateBtn">Rotate 90°</button>
-      <button class="btn-purple" id="ocrBtn">Copy Text (OCR)</button>
-    </div>
-
-    <div class="btn-row hidden" id="undoStampRow">
-      <button class="btn-secondary" id="undoStampBtn">Undo Last Stamp</button>
-    </div>
-
-    <div class="btn-row hidden" id="resultActions">
-      <button class="btn-secondary" id="recropBtn" style="flex:0 0 34%;">Re-crop</button>
-      <button class="btn-success" id="addPageBtn">+ Add to PDF</button>
-    </div>
-
-    <div class="pages-bar hidden" id="pagesBar"></div>
-
-    <!-- PDF Quality Selector + Export -->
-    <div class="export-panel hidden" id="exportPanel">
-      <div class="quality-header">
-        <span>PDF Quality & Size</span>
-        <span class="size-est" id="pdfSizeEst">Est. ~0 KB</span>
-      </div>
-      <div class="quality-row">
-        <button class="quality-btn" data-quality="small">Small</button>
-        <button class="quality-btn active" data-quality="medium">Medium</button>
-        <button class="quality-btn" data-quality="high">High</button>
-      </div>
-      <div class="btn-row">
-        <button class="btn-success" id="exportPdfBtn">Download PDF</button>
-        <button class="btn-secondary" id="sharePdfBtn">Share PDF</button>
-      </div>
-    </div>
-  </main>
-
-  <!-- Signature Drawing Modal -->
-  <div class="modal hidden" id="sigModal">
-    <div class="modal-box">
-      <h3>Draw Your Signature</h3>
-      <div class="ink-row">
-        <span>Ink:</span>
-        <button class="ink-dot sig-ink active" data-color="#000000" style="background:#000000;" aria-label="Black ink"></button>
-        <button class="ink-dot sig-ink" data-color="#1d4ed8" style="background:#1d4ed8;" aria-label="Blue ink"></button>
-        <button class="ink-dot sig-ink" data-color="#dc2626" style="background:#dc2626;" aria-label="Red ink"></button>
-      </div>
-      <canvas id="sigPadCanvas" width="560" height="240"></canvas>
-      <div class="btn-row">
-        <button class="btn-secondary" id="clearSigBtn">Clear</button>
-        <button class="btn-secondary" id="closeSigModalBtn">Cancel</button>
-        <button class="btn-success" id="saveSigBtn">Use Signature</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Text & Auto-Date Stamp Modal -->
-  <div class="modal hidden" id="textModal">
-    <div class="modal-box">
-      <h3>Add Text or Date Stamp</h3>
-      <div class="chip-row">
-        <button class="chip" id="chipDateNum">Today (DD/MM/YYYY)</button>
-        <button class="chip" id="chipDateShort">Today (DD MMM YYYY)</button>
-        <button class="chip" id="chipCheck">✓</button>
-        <button class="chip" id="chipCross">×</button>
-      </div>
-      <textarea id="textStampInput" placeholder="Type text, name, or tap a date chip above..."></textarea>
-      <div class="ink-row">
-        <span>Color:</span>
-        <button class="ink-dot txt-ink active" data-color="#000000" style="background:#000000;" aria-label="Black text"></button>
-        <button class="ink-dot txt-ink" data-color="#1d4ed8" style="background:#1d4ed8;" aria-label="Blue text"></button>
-        <button class="ink-dot txt-ink" data-color="#dc2626" style="background:#dc2626;" aria-label="Red text"></button>
-        <button class="bold-toggle active" id="boldToggleBtn">Bold</button>
-      </div>
-      <div class="btn-row">
-        <button class="btn-secondary" id="closeTextModalBtn">Cancel</button>
-        <button class="btn-success" id="useTextStampBtn">Place on Page</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- OCR Modal -->
-  <div class="modal hidden" id="ocrModal">
-    <div class="modal-box">
-      <h3>Extracted Text (OCR)</h3>
-      <textarea id="ocrText" readonly></textarea>
-      <div class="btn-row">
-        <button class="btn-success" id="copyOcrBtn">Copy All</button>
-        <button class="btn-secondary" id="closeOcrBtn">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-    const $ = id => document.getElementById(id);
-    const cropCanvas = $('cropCanvas'), resultCanvas = $('resultCanvas');
-    const cropCtx = cropCanvas.getContext('2d'), resCtx = resultCanvas.getContext('2d');
-
-    let currentMode = 'doc', idStep = 1, idFrontImg = null;
-    let sourceImg = null, corners = [], draggingIdx = -1;
-    let rawWarpedImageData = null, filteredImageData = null, currentFilter = 'enhance';
-    let scannedPages = [];
-
-    // PDF Quality Presets
-    const PDF_PRESETS = {
-      small:  { maxDim: 900,  jpegQ: 0.50, estFactor: 0.25 },
-      medium: { maxDim: 1250, jpegQ: 0.72, estFactor: 0.52 },
-      high:   { maxDim: 2000, jpegQ: 0.92, estFactor: 1.00 }
-    };
-    let pdfQuality = 'medium';
-
-    // Shared stamp state
-    let pageStamps = [];
-    let activeStamp = null;
-    let draggingStamp = false, stampOffset = { x: 0, y: 0 };
-
-    // Mode switching
-    document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentMode = btn.dataset.mode;
-        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
-        idStep = 1; idFrontImg = null;
-        resetStage();
-        updateModeUI();
-      });
-    });
-
-    function updateModeUI() {
-      $('docInputs').classList.toggle('hidden', currentMode === 'file');
-      $('fileInputs').classList.toggle('hidden', currentMode !== 'file');
-      if (currentMode === 'id') {
-        $('modeBanner').classList.remove('hidden');
-        $('modeBanner').textContent = idStep === 1 ? 'ID Mode — Step 1: Capture FRONT of ID' : 'ID Mode — Step 2: Capture BACK of ID';
-        $('placeholder').innerHTML = idStep === 1
-          ? 'Take a photo of the <b>FRONT</b> of your ID card.'
-          : 'Front saved! Now take a photo of the <b>BACK</b> of your ID card.';
-      } else if (currentMode === 'file') {
-        $('modeBanner').classList.remove('hidden');
-        $('modeBanner').textContent = 'File Mode — Import PDFs or Images to clean, sign & merge';
-        $('placeholder').innerHTML = 'Tap <b>Import PDF or Images</b> to load existing files from your phone.';
-      } else {
-        $('modeBanner').classList.add('hidden');
-        $('placeholder').innerHTML = 'Tap <b>Take Photo</b> to scan a document.<br/>Auto-detects edges & lets you adjust corners.';
-      }
-    }
-
-    function resetStage() {
-      activeStamp = null;
-      pageStamps = [];
-      ['cropCanvas', 'resultCanvas', 'cropHint', 'cropTools', 'cropActions', 'filterBar',
-       'stampPlaceBar', 'resultTools', 'undoStampRow', 'resultActions'].forEach(id => $(id).classList.add('hidden'));
-      $('placeholder').classList.remove('hidden');
-    }
-
-    function handleSingleImage(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => { sourceImg = img; initCropView(true); };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-      e.target.value = '';
-    }
-    $('cameraInput').addEventListener('change', handleSingleImage);
-    $('galleryInput').addEventListener('change', handleSingleImage);
-
-    // Scan File (PDF or Images)
-    $('fileImportInput').addEventListener('change', async (e) => {
-      const files = Array.from(e.target.files);
-      if (!files.length) return;
-      $('modeBanner').textContent = 'Processing imported file(s)...';
-
-      for (const file of files) {
-        if (file.type === 'application/pdf') {
-          const buf = await file.arrayBuffer();
-          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-          for (let p = 1; p <= pdf.numPages; p++) {
-            const page = await pdf.getPage(p);
-            const vp = page.getViewport({ scale: 1.8 });
-            const c = document.createElement('canvas');
-            c.width = vp.width; c.height = vp.height;
-            await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-            if (files.length === 1 && pdf.numPages === 1) {
-              resultCanvas.width = c.width; resultCanvas.height = c.height;
-              resCtx.drawImage(c, 0, 0);
-              rawWarpedImageData = resCtx.getImageData(0, 0, c.width, c.height);
-              resetStage();
-              $('placeholder').classList.add('hidden');
-              ['resultCanvas', 'filterBar', 'resultTools', 'resultActions'].forEach(id => $(id).classList.remove('hidden'));
-              applyFilter('original');
-              e.target.value = '';
-              updateModeUI();
-              return;
-            }
-            scannedPages.push({ dataUrl: c.toDataURL('image/jpeg', 0.92), w: c.width, h: c.height });
-          }
-        } else if (file.type.startsWith('image/')) {
-          const img = await new Promise(res => {
-            const r = new FileReader();
-            r.onload = ev => { const i = new Image(); i.onload = () => res(i); i.src = ev.target.result; };
-            r.readAsDataURL(file);
-          });
-          if (files.length === 1) {
-            sourceImg = img;
-            initCropView(true);
-            e.target.value = '';
-            updateModeUI();
-            return;
-          } else {
-            const c = document.createElement('canvas');
-            const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
-            c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            scannedPages.push({ dataUrl: c.toDataURL('image/jpeg', 0.92), w: c.width, h: c.height });
-          }
-        }
-      }
-      renderPages();
-      updateModeUI();
-      $('modeBanner').textContent = `Imported! ${scannedPages.length} total page(s) ready.`;
-      e.target.value = '';
-    });
-
-    // Auto-Edge Detection
-    function autoDetectCorners() {
-      const w = 160, h = Math.round((cropCanvas.height / cropCanvas.width) * w);
-      const tmp = document.createElement('canvas');
-      tmp.width = w; tmp.height = h;
-      const ctx = tmp.getContext('2d');
-      ctx.drawImage(sourceImg, 0, 0, w, h);
-      const data = ctx.getImageData(0, 0, w, h).data;
-      const gray = new Float32Array(w * h);
-      for (let i = 0; i < w * h; i++) gray[i] = 0.299 * data[i*4] + 0.587 * data[i*4+1] + 0.114 * data[i*4+2];
-
-      let tl = { x: w, y: h, s: 1e9 }, tr = { x: 0, y: h, s: -1e9 },
-          br = { x: 0, y: 0, s: -1e9 }, bl = { x: w, y: 0, s: 1e9 };
-      let found = 0;
-
-      for (let y = 3; y < h - 3; y++) {
-        for (let x = 3; x < w - 3; x++) {
-          const gx = Math.abs(gray[y*w + x + 1] - gray[y*w + x - 1]);
-          const gy = Math.abs(gray[(y+1)*w + x] - gray[(y-1)*w + x]);
-          if (gx + gy > 45) {
-            found++;
-            if (x + y < tl.s) tl = { x, y, s: x + y };
-            if (x - y > tr.s) tr = { x, y, s: x - y };
-            if (x + y > br.s) br = { x, y, s: x + y };
-            if (x - y < bl.s) bl = { x, y, s: x - y };
-          }
-        }
-      }
-
-      const sx = cropCanvas.width / w, sy = cropCanvas.height / h;
-      const area = Math.abs((tr.x - tl.x) * (bl.y - tl.y));
-      if (found > 50 && area > w * h * 0.18 && area < w * h * 0.96) {
-        return [
-          { x: tl.x * sx, y: tl.y * sy }, { x: tr.x * sx, y: tr.y * sy },
-          { x: br.x * sx, y: br.y * sy }, { x: bl.x * sx, y: bl.y * sy }
-        ];
-      }
-      const px = cropCanvas.width * 0.08, py = cropCanvas.height * 0.08;
-      return [{ x: px, y: py }, { x: cropCanvas.width - px, y: py }, { x: cropCanvas.width - px, y: cropCanvas.height - py }, { x: px, y: cropCanvas.height - py }];
-    }
-
-    function initCropView(runAuto) {
-      const scale = Math.min(1, 1000 / Math.max(sourceImg.width, sourceImg.height));
-      cropCanvas.width = Math.round(sourceImg.width * scale);
-      cropCanvas.height = Math.round(sourceImg.height * scale);
-      corners = runAuto ? autoDetectCorners() : [
-        { x: 0, y: 0 }, { x: cropCanvas.width, y: 0 },
-        { x: cropCanvas.width, y: cropCanvas.height }, { x: 0, y: cropCanvas.height }
-      ];
-      resetStage();
-      $('placeholder').classList.add('hidden');
-      ['cropCanvas', 'cropHint', 'cropTools', 'cropActions'].forEach(id => $(id).classList.remove('hidden'));
-      $('applyCropBtn').textContent = (currentMode === 'id' && idStep === 1) ? 'Save Front & Scan Back' : 'Flatten Page';
-      drawCropOverlay();
-    }
-
-    $('autoDetectBtn').addEventListener('click', () => { corners = autoDetectCorners(); drawCropOverlay(); });
-    $('fullPageBtn').addEventListener('click', () => {
-      corners = [{ x: 0, y: 0 }, { x: cropCanvas.width, y: 0 }, { x: cropCanvas.width, y: cropCanvas.height }, { x: 0, y: cropCanvas.height }];
-      drawCropOverlay();
-    });
-
-    function drawCropOverlay() {
-      cropCtx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
-      cropCtx.drawImage(sourceImg, 0, 0, cropCanvas.width, cropCanvas.height);
-      cropCtx.fillStyle = 'rgba(0,0,0,0.45)';
-      cropCtx.fillRect(0, 0, cropCanvas.width, cropCanvas.height);
-
-      cropCtx.save();
-      cropCtx.beginPath();
-      cropCtx.moveTo(corners[0].x, corners[0].y);
-      for (let i = 1; i < 4; i++) cropCtx.lineTo(corners[i].x, corners[i].y);
-      cropCtx.closePath();
-      cropCtx.clip();
-      cropCtx.drawImage(sourceImg, 0, 0, cropCanvas.width, cropCanvas.height);
-      cropCtx.restore();
-
-      cropCtx.strokeStyle = '#3b82f6';
-      cropCtx.lineWidth = Math.max(3, cropCanvas.width / 180);
-      cropCtx.beginPath();
-      cropCtx.moveTo(corners[0].x, corners[0].y);
-      for (let i = 1; i < 4; i++) cropCtx.lineTo(corners[i].x, corners[i].y);
-      cropCtx.closePath();
-      cropCtx.stroke();
-
-      const r = Math.max(14, cropCanvas.width / 30);
-      corners.forEach(pt => {
-        cropCtx.beginPath(); cropCtx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-        cropCtx.fillStyle = 'rgba(37,99,235,0.85)'; cropCtx.fill();
-        cropCtx.lineWidth = 3; cropCtx.strokeStyle = '#fff'; cropCtx.stroke();
-      });
-    }
-
-    function getCanvasPos(canvas, e) {
-      const rect = canvas.getBoundingClientRect();
-      const cx = e.touches ? e.touches[0].clientX : e.clientX;
-      const cy = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: (cx - rect.left) * (canvas.width / rect.width), y: (cy - rect.top) * (canvas.height / rect.height) };
-    }
-
-    function startDrag(e) {
-      const p = getCanvasPos(cropCanvas, e), hit = Math.max(45, cropCanvas.width / 9);
-      draggingIdx = -1; let best = hit;
-      corners.forEach((pt, i) => { const d = Math.hypot(pt.x - p.x, pt.y - p.y); if (d < best) { best = d; draggingIdx = i; } });
-      if (draggingIdx !== -1) e.preventDefault();
-    }
-    function moveDrag(e) {
-      if (draggingIdx === -1) return;
-      e.preventDefault();
-      const p = getCanvasPos(cropCanvas, e);
-      corners[draggingIdx].x = Math.max(0, Math.min(cropCanvas.width, p.x));
-      corners[draggingIdx].y = Math.max(0, Math.min(cropCanvas.height, p.y));
-      drawCropOverlay();
-    }
-    cropCanvas.addEventListener('mousedown', startDrag); window.addEventListener('mousemove', moveDrag); window.addEventListener('mouseup', () => draggingIdx = -1);
-    cropCanvas.addEventListener('touchstart', startDrag, { passive: false }); window.addEventListener('touchmove', moveDrag, { passive: false }); window.addEventListener('touchend', () => draggingIdx = -1);
-
-    function solveHomography(src, dst) {
-      const A = [], B = [];
-      for (let i = 0; i < 4; i++) {
-        const u = src[i].x, v = src[i].y, x = dst[i].x, y = dst[i].y;
-        A.push([u, v, 1, 0, 0, 0, -u*x, -v*x]); B.push(x);
-        A.push([0, 0, 0, u, v, 1, -u*y, -v*y]); B.push(y);
-      }
-      for (let i = 0; i < 8; i++) {
-        let m = i;
-        for (let k = i + 1; k < 8; k++) if (Math.abs(A[k][i]) > Math.abs(A[m][i])) m = k;
-        [A[i], A[m]] = [A[m], A[i]]; [B[i], B[m]] = [B[m], B[i]];
-        const piv = A[i][i] || 1e-10;
-        for (let j = i; j < 8; j++) A[i][j] /= piv; B[i] /= piv;
-        for (let k = 0; k < 8; k++) {
-          if (k === i) continue;
-          const f = A[k][i];
-          for (let j = i; j < 8; j++) A[k][j] -= f * A[i][j]; B[k] -= f * B[i];
-        }
-      }
-      return B;
-    }
-
-    function warpCurrentSelection() {
-      const tmp = document.createElement('canvas');
-      const sScale = Math.min(1, 1400 / Math.max(sourceImg.width, sourceImg.height));
-      tmp.width = Math.round(sourceImg.width * sScale); tmp.height = Math.round(sourceImg.height * sScale);
-      const tCtx = tmp.getContext('2d');
-      tCtx.drawImage(sourceImg, 0, 0, tmp.width, tmp.height);
-      const srcData = tCtx.getImageData(0, 0, tmp.width, tmp.height);
-
-      const sx = tmp.width / cropCanvas.width, sy = tmp.height / cropCanvas.height;
-      const q = corners.map(p => ({ x: p.x * sx, y: p.y * sy }));
-      const outW = Math.max(200, Math.round(Math.max(Math.hypot(q[1].x-q[0].x, q[1].y-q[0].y), Math.hypot(q[2].x-q[3].x, q[2].y-q[3].y))));
-      const outH = Math.max(200, Math.round(Math.max(Math.hypot(q[3].x-q[0].x, q[3].y-q[0].y), Math.hypot(q[2].x-q[1].x, q[2].y-q[1].y))));
-
-      const h = solveHomography([{x:0,y:0},{x:outW,y:0},{x:outW,y:outH},{x:0,y:outH}], q);
-      const outCanvas = document.createElement('canvas');
-      outCanvas.width = outW; outCanvas.height = outH;
-      const oCtx = outCanvas.getContext('2d');
-      const outImg = oCtx.createImageData(outW, outH);
-      const sp = srcData.data, dp = outImg.data, sw = tmp.width, sh = tmp.height;
-
-      for (let y = 0; y < outH; y++) {
-        for (let x = 0; x < outW; x++) {
-          const den = h[6]*x + h[7]*y + 1;
-          const ix = Math.round((h[0]*x + h[1]*y + h[2]) / den);
-          const iy = Math.round((h[3]*x + h[4]*y + h[5]) / den);
-          const di = (y * outW + x) * 4;
-          if (ix >= 0 && ix < sw && iy >= 0 && iy < sh) {
-            const si = (iy * sw + ix) * 4;
-            dp[di] = sp[si]; dp[di+1] = sp[si+1]; dp[di+2] = sp[si+2]; dp[di+3] = 255;
-          } else { dp[di] = dp[di+1] = dp[di+2] = dp[di+3] = 255; }
-        }
-      }
-      oCtx.putImageData(outImg, 0, 0);
-      return outCanvas;
-    }
-
-    $('applyCropBtn').addEventListener('click', () => {
-      const warped = warpCurrentSelection();
-
-      if (currentMode === 'id' && idStep === 1) {
-        idFrontImg = warped;
-        idStep = 2;
-        resetStage();
-        updateModeUI();
-        return;
-      }
-
-      if (currentMode === 'id' && idStep === 2 && idFrontImg) {
-        const a4W = 1000, a4H = 1414;
-        resultCanvas.width = a4W; resultCanvas.height = a4H;
-        resCtx.fillStyle = '#ffffff';
-        resCtx.fillRect(0, 0, a4W, a4H);
-        const drawCard = (imgCanvas, centerY) => {
-          const maxW = a4W * 0.78, maxH = a4H * 0.40;
-          const sc = Math.min(maxW / imgCanvas.width, maxH / imgCanvas.height);
-          const dw = imgCanvas.width * sc, dh = imgCanvas.height * sc;
-          resCtx.drawImage(imgCanvas, (a4W - dw) / 2, centerY - dh / 2, dw, dh);
-        };
-        drawCard(idFrontImg, a4H * 0.27);
-        drawCard(warped, a4H * 0.73);
-        rawWarpedImageData = resCtx.getImageData(0, 0, a4W, a4H);
-        idStep = 1; idFrontImg = null;
-      } else {
-        resultCanvas.width = warped.width; resultCanvas.height = warped.height;
-        resCtx.drawImage(warped, 0, 0);
-        rawWarpedImageData = resCtx.getImageData(0, 0, warped.width, warped.height);
-      }
-
-      resetStage();
-      $('placeholder').classList.add('hidden');
-      ['resultCanvas', 'filterBar', 'resultTools', 'resultActions'].forEach(id => $(id).classList.remove('hidden'));
-      applyFilter(currentFilter);
-    });
-
-    function applyFilter(type) {
-      currentFilter = type;
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === type));
-      if (!rawWarpedImageData) return;
-
-      const copy = new ImageData(new Uint8ClampedArray(rawWarpedImageData.data), rawWarpedImageData.width, rawWarpedImageData.height);
-      const d = copy.data;
-      if (type === 'enhance') {
-        for (let i = 0; i < d.length; i += 4)
-          for (let c = 0; c < 3; c++) d[i+c] = Math.max(0, Math.min(255, (d[i+c] - 128) * 1.35 + 142));
-      } else if (type === 'clean') {
-        for (let i = 0; i < d.length; i += 4) {
-          const lum = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
-          if (lum > 175) { d[i] = d[i+1] = d[i+2] = 255; }
-          else for (let c = 0; c < 3; c++) d[i+c] = Math.max(0, Math.min(255, (d[i+c] - 110) * 1.45 + 110));
-        }
-      } else if (type === 'gray') {
-        for (let i = 0; i < d.length; i += 4) {
-          let g = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
-          g = Math.max(0, Math.min(255, (g - 128) * 1.25 + 138));
-          d[i] = d[i+1] = d[i+2] = g;
-        }
-      } else if (type === 'bw') {
-        for (let i = 0; i < d.length; i += 4) {
-          const v = (0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2]) > 145 ? 255 : 0;
-          d[i] = d[i+1] = d[i+2] = v;
-        }
-      }
-      filteredImageData = copy;
-      renderResultComposite();
-    }
-
-    function getStampRect(st) {
-      const w = resultCanvas.width * st.wRatio;
-      const h = w * (st.img.height / st.img.width);
-      return { x: st.cx * resultCanvas.width - w / 2, y: st.cy * resultCanvas.height - h / 2, w, h };
-    }
-
-    function renderResultComposite() {
-      if (!filteredImageData) return;
-      resCtx.putImageData(filteredImageData, 0, 0);
-      pageStamps.forEach(st => {
-        const r = getStampRect(st);
-        resCtx.drawImage(st.img, r.x, r.y, r.w, r.h);
-      });
-      if (activeStamp) {
-        const r = getStampRect(activeStamp);
-        resCtx.drawImage(activeStamp.img, r.x, r.y, r.w, r.h);
-        resCtx.save();
-        resCtx.strokeStyle = '#2563eb';
-        resCtx.lineWidth = Math.max(3, resultCanvas.width / 220);
-        resCtx.setLineDash([10, 6]);
-        resCtx.strokeRect(r.x - 6, r.y - 6, r.w + 12, r.h + 12);
-        resCtx.restore();
-      }
-    }
-
-    document.querySelectorAll('.filter-btn').forEach(b => b.addEventListener('click', () => applyFilter(b.dataset.filter)));
-
-    // --- SHARED STAMP PLACEMENT ---
-    function startPlacingStamp(dataUrl, kind, defaultSizePct, defaultCx = 0.5, defaultCy = 0.5) {
-      const img = new Image();
-      img.onload = () => {
-        $('stampSizeSlider').value = defaultSizePct;
-        activeStamp = { img, cx: defaultCx, cy: defaultCy, wRatio: defaultSizePct / 100, kind };
-        $('stampPlaceHint').textContent = kind === 'sig'
-          ? 'Drag your signature directly on the page to position it.'
-          : 'Drag your text / date directly on the page to position it.';
-        $('editStampBtn').textContent = kind === 'sig' ? 'Redraw' : 'Edit Text';
-        $('stampPlaceBar').classList.remove('hidden');
-        $('resultTools').classList.add('hidden');
-        $('resultActions').classList.add('hidden');
-        renderResultComposite();
-      };
-      img.src = dataUrl;
-    }
-
-    $('stampSizeSlider').addEventListener('input', (e) => {
-      if (!activeStamp) return;
-      activeStamp.wRatio = Number(e.target.value) / 100;
-      renderResultComposite();
-    });
-
-    function endStampPlacement() {
-      activeStamp = null;
-      $('stampPlaceBar').classList.add('hidden');
-      $('resultTools').classList.remove('hidden');
-      $('resultActions').classList.remove('hidden');
-      $('undoStampRow').classList.toggle('hidden', pageStamps.length === 0);
-      renderResultComposite();
-    }
-
-    $('cancelStampBtn').addEventListener('click', endStampPlacement);
-    $('applyStampBtn').addEventListener('click', () => {
-      if (activeStamp) pageStamps.push({ ...activeStamp });
-      endStampPlacement();
-    });
-
-    $('editStampBtn').addEventListener('click', () => {
-      if (!activeStamp) return;
-      if (activeStamp.kind === 'sig') { clearSigPad(); $('sigModal').classList.remove('hidden'); }
-      else { $('textModal').classList.remove('hidden'); }
-    });
-
-    $('undoStampBtn').addEventListener('click', () => {
-      pageStamps.pop();
-      $('undoStampRow').classList.toggle('hidden', pageStamps.length === 0);
-      renderResultComposite();
-    });
-
-    function startStampDrag(e) {
-      if (!activeStamp) return;
-      const p = getCanvasPos(resultCanvas, e);
-      const r = getStampRect(activeStamp);
-      const pad = Math.max(30, resultCanvas.width * 0.04);
-      if (p.x >= r.x - pad && p.x <= r.x + r.w + pad && p.y >= r.y - pad && p.y <= r.y + r.h + pad) {
-        draggingStamp = true;
-        stampOffset.x = p.x - activeStamp.cx * resultCanvas.width;
-        stampOffset.y = p.y - activeStamp.cy * resultCanvas.height;
-        e.preventDefault();
-      }
-    }
-    function moveStampDrag(e) {
-      if (!draggingStamp || !activeStamp) return;
-      e.preventDefault();
-      const p = getCanvasPos(resultCanvas, e);
-      activeStamp.cx = Math.max(0.04, Math.min(0.96, (p.x - stampOffset.x) / resultCanvas.width));
-      activeStamp.cy = Math.max(0.04, Math.min(0.96, (p.y - stampOffset.y) / resultCanvas.height));
-      renderResultComposite();
-    }
-    resultCanvas.addEventListener('mousedown', startStampDrag); window.addEventListener('mousemove', moveStampDrag); window.addEventListener('mouseup', () => draggingStamp = false);
-    resultCanvas.addEventListener('touchstart', startStampDrag, { passive: false }); window.addEventListener('touchmove', moveStampDrag, { passive: false }); window.addEventListener('touchend', () => draggingStamp = false);
-
-    // --- SIGNATURE PAD ---
-    const sigPad = $('sigPadCanvas');
-    const sigCtx = sigPad.getContext('2d');
-    let sigDrawing = false, sigInk = '#000000', sigHasInk = false;
-
-    function clearSigPad() { sigCtx.clearRect(0, 0, sigPad.width, sigPad.height); sigHasInk = false; }
-
-    document.querySelectorAll('.sig-ink').forEach(dot => {
-      dot.addEventListener('click', () => {
-        sigInk = dot.dataset.color;
-        document.querySelectorAll('.sig-ink').forEach(d => d.classList.toggle('active', d === dot));
-      });
-    });
-
-    function sigStart(e) {
-      e.preventDefault(); sigDrawing = true; sigHasInk = true;
-      const p = getCanvasPos(sigPad, e);
-      sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y);
-    }
-    function sigMove(e) {
-      if (!sigDrawing) return;
-      e.preventDefault();
-      const p = getCanvasPos(sigPad, e);
-      sigCtx.strokeStyle = sigInk; sigCtx.lineWidth = 5;
-      sigCtx.lineCap = 'round'; sigCtx.lineJoin = 'round';
-      sigCtx.lineTo(p.x, p.y); sigCtx.stroke();
-    }
-    sigPad.addEventListener('mousedown', sigStart); sigPad.addEventListener('mousemove', sigMove); window.addEventListener('mouseup', () => sigDrawing = false);
-    sigPad.addEventListener('touchstart', sigStart, { passive: false }); sigPad.addEventListener('touchmove', sigMove, { passive: false }); window.addEventListener('touchend', () => sigDrawing = false);
-
-    function trimSignatureCanvas() {
-      const w = sigPad.width, h = sigPad.height;
-      const data = sigCtx.getImageData(0, 0, w, h).data;
-      let minX = w, minY = h, maxX = 0, maxY = 0;
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          if (data[(y * w + x) * 4 + 3] > 10) {
-            if (x < minX) minX = x; if (x > maxX) maxX = x;
-            if (y < minY) minY = y; if (y > maxY) maxY = y;
-          }
-        }
-      }
-      if (maxX <= minX || maxY <= minY) return null;
-      const pad = 10;
-      const cw = Math.min(w, maxX - minX + pad * 2);
-      const ch = Math.min(h, maxY - minY + pad * 2);
-      const out = document.createElement('canvas');
-      out.width = cw; out.height = ch;
-      out.getContext('2d').drawImage(sigPad, Math.max(0, minX - pad), Math.max(0, minY - pad), cw, ch, 0, 0, cw, ch);
-      return out.toDataURL('image/png');
-    }
-
-    $('signBtn').addEventListener('click', () => {
-      const saved = localStorage.getItem('docScannerSavedSig');
-      if (saved) startPlacingStamp(saved, 'sig', 32, 0.72, 0.82);
-      else { clearSigPad(); $('sigModal').classList.remove('hidden'); }
-    });
-    $('clearSigBtn').addEventListener('click', clearSigPad);
-    $('closeSigModalBtn').addEventListener('click', () => $('sigModal').classList.add('hidden'));
-    $('saveSigBtn').addEventListener('click', () => {
-      if (!sigHasInk) return alert('Draw your signature first.');
-      const trimmed = trimSignatureCanvas();
-      if (!trimmed) return;
-      localStorage.setItem('docScannerSavedSig', trimmed);
-      $('sigModal').classList.add('hidden');
-      startPlacingStamp(trimmed, 'sig', 32, 0.72, 0.82);
-    });
-
-    // --- TEXT & AUTO-DATE STAMP ---
-    let txtInk = '#000000', txtBold = true;
-
-    function formatToday(style) {
-      const d = new Date();
-      const dd = String(d.getDate()).padStart(2, '0');
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const yyyy = d.getFullYear();
-      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      return style === 'num' ? `${dd}/${mm}/${yyyy}` : `${dd} ${months[d.getMonth()]} ${yyyy}`;
-    }
-
-    $('textStampBtn').addEventListener('click', () => { $('textModal').classList.remove('hidden'); $('textStampInput').focus(); });
-    $('closeTextModalBtn').addEventListener('click', () => $('textModal').classList.add('hidden'));
-    $('chipDateNum').addEventListener('click', () => { $('textStampInput').value = formatToday('num'); });
-    $('chipDateShort').addEventListener('click', () => { $('textStampInput').value = formatToday('short'); });
-    $('chipCheck').addEventListener('click', () => { $('textStampInput').value = '✓'; });
-    $('chipCross').addEventListener('click', () => { $('textStampInput').value = '×'; });
-
-    document.querySelectorAll('.txt-ink').forEach(dot => {
-      dot.addEventListener('click', () => {
-        txtInk = dot.dataset.color;
-        document.querySelectorAll('.txt-ink').forEach(d => d.classList.toggle('active', d === dot));
-      });
-    });
-
-    $('boldToggleBtn').addEventListener('click', () => { txtBold = !txtBold; $('boldToggleBtn').classList.toggle('active', txtBold); });
-
-    function renderTextToDataUrl(text, color, isBold) {
-      const lines = text.split('\n');
-      const fontSize = 68, lineHeight = Math.round(fontSize * 1.25), pad = 16;
-      const font = `${isBold ? '700' : '400'} ${fontSize}px system-ui, -apple-system, sans-serif`;
-      const mCtx = document.createElement('canvas').getContext('2d');
-      mCtx.font = font;
-      let maxW = 0;
-      lines.forEach(line => { maxW = Math.max(maxW, mCtx.measureText(line).width); });
-
-      const c = document.createElement('canvas');
-      c.width = Math.max(40, Math.ceil(maxW + pad * 2));
-      c.height = Math.max(40, Math.ceil(lines.length * lineHeight + pad * 2));
-      const ctx = c.getContext('2d');
-      ctx.font = font; ctx.fillStyle = color; ctx.textBaseline = 'top';
-      lines.forEach((line, i) => ctx.fillText(line, pad, pad + i * lineHeight));
-      return c.toDataURL('image/png');
-    }
-
-    $('useTextStampBtn').addEventListener('click', () => {
-      const val = $('textStampInput').value.trim();
-      if (!val) return alert('Type text or tap a date chip first.');
-      const dataUrl = renderTextToDataUrl(val, txtInk, txtBold);
-      $('textModal').classList.add('hidden');
-      const defaultSize = val.length <= 2 ? 10 : Math.min(55, Math.max(22, val.length * 2.2));
-      startPlacingStamp(dataUrl, 'text', Math.round(defaultSize), 0.5, 0.5);
-    });
-
-    // Rotate 90° clockwise
-    $('rotateBtn').addEventListener('click', () => {
-      if (!rawWarpedImageData) return;
-      const tmp = document.createElement('canvas');
-      tmp.width = resultCanvas.width; tmp.height = resultCanvas.height;
-      if (pageStamps.length > 0) {
-        tmp.getContext('2d').drawImage(resultCanvas, 0, 0);
-        pageStamps = [];
-        $('undoStampRow').classList.add('hidden');
-        currentFilter = 'original';
-      } else {
-        tmp.getContext('2d').putImageData(rawWarpedImageData, 0, 0);
-      }
-      resultCanvas.width = tmp.height; resultCanvas.height = tmp.width;
-      resCtx.save();
-      resCtx.translate(resultCanvas.width / 2, resultCanvas.height / 2);
-      resCtx.rotate(Math.PI / 2);
-      resCtx.drawImage(tmp, -tmp.width / 2, -tmp.height / 2);
-      resCtx.restore();
-      rawWarpedImageData = resCtx.getImageData(0, 0, resultCanvas.width, resultCanvas.height);
-      applyFilter(currentFilter);
-    });
-
-    // OCR
-    $('ocrBtn').addEventListener('click', async () => {
-      $('ocrBtn').disabled = true; $('ocrBtn').textContent = 'Reading...';
-      try {
-        const res = await Tesseract.recognize(resultCanvas.toDataURL('image/png'), 'eng');
-        $('ocrText').value = res.data.text.trim() || 'No text detected.';
-        $('ocrModal').classList.remove('hidden');
-      } catch (err) { alert('OCR failed. Try a clearer photo.'); }
-      $('ocrBtn').disabled = false; $('ocrBtn').textContent = 'Copy Text (OCR)';
-    });
-    $('copyOcrBtn').addEventListener('click', () => {
-      navigator.clipboard.writeText($('ocrText').value);
-      $('copyOcrBtn').textContent = 'Copied!';
-      setTimeout(() => $('copyOcrBtn').textContent = 'Copy All', 1500);
-    });
-    $('closeOcrBtn').addEventListener('click', () => $('ocrModal').classList.add('hidden'));
-
-    $('cancelCropBtn').addEventListener('click', () => { resetStage(); updateModeUI(); });
-    $('recropBtn').addEventListener('click', () => { if (sourceImg) initCropView(false); });
-
-    $('addPageBtn').addEventListener('click', () => {
-      activeStamp = null;
-      renderResultComposite();
-      scannedPages.push({ dataUrl: resultCanvas.toDataURL('image/jpeg', 0.92), w: resultCanvas.width, h: resultCanvas.height });
-      renderPages();
-      resetStage();
-      updateModeUI();
-    });
-
-    // PDF Quality Selection & Size Estimator
-    function updateSizeEstimate() {
-      if (!scannedPages.length) return;
-      const preset = PDF_PRESETS[pdfQuality];
-      const rawBytes = scannedPages.reduce((sum, p) => sum + Math.round((p.dataUrl.length - 23) * 0.75), 0);
-      const estBytes = Math.max(8192, Math.round(rawBytes * preset.estFactor) + scannedPages.length * 1800);
-      $('pdfSizeEst').textContent = estBytes >= 1048576
-        ? `Est. ~${(estBytes / 1048576).toFixed(2)} MB`
-        : `Est. ~${Math.round(estBytes / 1024)} KB`;
-    }
-
-    document.querySelectorAll('.quality-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        pdfQuality = btn.dataset.quality;
-        document.querySelectorAll('.quality-btn').forEach(b => b.classList.toggle('active', b === btn));
-        updateSizeEstimate();
-      });
-    });
-
-    function renderPages() {
-      $('pageCount').textContent = `${scannedPages.length} Page${scannedPages.length === 1 ? '' : 's'}`;
-      $('pagesBar').innerHTML = '';
-      const hasPages = scannedPages.length > 0;
-      $('pagesBar').classList.toggle('hidden', !hasPages);
-      $('exportPanel').classList.toggle('hidden', !hasPages);
-      if (hasPages) updateSizeEstimate();
-
-      scannedPages.forEach((p, idx) => {
-        const card = document.createElement('div');
-        card.className = 'page-card';
-        card.innerHTML = `<img src="${p.dataUrl}" /><span class="page-num">${idx + 1}</span>`;
-        const ctrl = document.createElement('div');
-        ctrl.className = 'page-controls';
-
-        const left = document.createElement('button'); left.textContent = '←';
-        left.disabled = idx === 0;
-        left.onclick = () => { [scannedPages[idx-1], scannedPages[idx]] = [scannedPages[idx], scannedPages[idx-1]]; renderPages(); };
-
-        const right = document.createElement('button'); right.textContent = '→';
-        right.disabled = idx === scannedPages.length - 1;
-        right.onclick = () => { [scannedPages[idx+1], scannedPages[idx]] = [scannedPages[idx], scannedPages[idx+1]]; renderPages(); };
-
-        const del = document.createElement('button'); del.textContent = '×';
-        del.onclick = () => { scannedPages.splice(idx, 1); renderPages(); };
-
-        ctrl.append(left, right, del);
-        card.appendChild(ctrl);
-        $('pagesBar').appendChild(card);
-      });
-    }
-
-    function compressPageImage(page, preset) {
-      return new Promise(resolve => {
-        if (pdfQuality === 'high' && Math.max(page.w, page.h) <= preset.maxDim) {
-          return resolve({ dataUrl: page.dataUrl, w: page.w, h: page.h });
-        }
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, preset.maxDim / Math.max(img.width, img.height));
-          const w = Math.max(100, Math.round(img.width * scale));
-          const h = Math.max(100, Math.round(img.height * scale));
-          const c = document.createElement('canvas');
-          c.width = w; c.height = h;
-          const ctx = c.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve({ dataUrl: c.toDataURL('image/jpeg', preset.jpegQ), w, h });
-        };
-        img.src = page.dataUrl;
-      });
-    }
-
-    async function buildPdf() {
-      const { jsPDF } = window.jspdf;
-      const preset = PDF_PRESETS[pdfQuality];
-      let pdf = null;
-      for (let i = 0; i < scannedPages.length; i++) {
-        const p = await compressPageImage(scannedPages[i], preset);
-        const ori = p.w > p.h ? 'l' : 'p';
-        if (i === 0) pdf = new jsPDF({ orientation: ori, unit: 'px', format: [p.w, p.h], compress: true });
-        else pdf.addPage([p.w, p.h], ori);
-        pdf.addImage(p.dataUrl, 'JPEG', 0, 0, p.w, p.h, undefined, 'FAST');
-      }
-      return pdf;
-    }
-
-    $('exportPdfBtn').addEventListener('click', async () => {
-      if (!scannedPages.length) return;
-      $('exportPdfBtn').disabled = true; $('exportPdfBtn').textContent = 'Building...';
-      try {
-        const name = ($('docName').value.trim() || 'Scan_Document').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const pdf = await buildPdf();
-        pdf.save(`${name}.pdf`);
-      } finally {
-        $('exportPdfBtn').disabled = false; $('exportPdfBtn').textContent = 'Download PDF';
-      }
-    });
-
-    $('sharePdfBtn').addEventListener('click', async () => {
-      if (!scannedPages.length) return;
-      $('sharePdfBtn').disabled = true; $('sharePdfBtn').textContent = 'Building...';
-      try {
-        const name = ($('docName').value.trim() || 'Scan_Document').replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
-        const pdf = await buildPdf();
-        const blob = pdf.output('blob');
-        const file = new File([blob], name, { type: 'application/pdf' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: name });
-        } else {
-          pdf.save(name);
-        }
-      } catch (err) {
-        if (err && err.name !== 'AbortError') alert('Could not open share sheet. Try Download PDF instead.');
-      } finally {
-        $('sharePdfBtn').disabled = false; $('sharePdfBtn').textContent = 'Share PDF';
-      }
-    });
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
-</body>
-</html>
+ 
+  <main id="mainContent" class="main-shell">
+    <!-- HOME VIEW -->
+    <section id="homeView" class="home-view">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1 class="hero-title">Every PDF task, handled right on your desk.</h1>
+          <p class="hero-subtitle">
+            Merge, split, convert, organize, sign, number, and watermark documents directly inside your browser — zero uploads, zero accounts, zero waiting.
+          </p>
+          <dl class="hero-facts">
+            <div class="hero-fact">
+              <dt>Tools</dt>
+              <dd>08 ready</dd>
+            </div>
+            <div class="hero-fact">
+              <dt>Uploads</dt>
+              <dd>0 bytes</dd>
+            </div>
+            <div class="hero-fact">
+              <dt>Scripts</dt>
+              <dd>Latin &amp; Arabic</dd>
+            </div>
+            <button type="button" role="tab" class="cat-tab active" data-cat="all" aria-selected="true">
+              All <span class="tab-count">8</span>
+            </button>
+            <button type="button" role="tab" class="cat-tab" data-cat="organize" aria-selected="false">
+              Organize <span class="tab-count">3</span>
+            </button>
+            <button type="button" role="tab" class="cat-tab" data-cat="convert" aria-selected="false">
+              Convert <span class="tab-count">2</span>
+            </button>
+            <button type="button" role="tab" class="cat-tab" data-cat="stamp" aria-selected="false">
+              Stamp &amp; Mark <span class="tab-count">3</span>
+            </button>
+          </div>
+ 
+          <label class="search-field" for="toolSearch">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.9"/>
+              <path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+ 
+    return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+  }
+ 
+  return {
+    ensurePdfJsWorker,
+    escapeHtml,
+    formatBytes,
+    stripPdfExt,
+    isPdfFile,
+    isImageFile,
+    hexToRgbNorm,
+    downloadBlob,
+    showToast,
+    bindDropZone,
+    parsePageRange,
+    loadPdfJsDoc,
+    renderPdfPageToCanvas,
+    renderPdfThumbDataUrl,
+    friendlyPdfError,
+    getVisualPageMetrics,
+    visualToRawPoint,
+    mapCenteredBoxToRaw,
+    canEncodeWinAnsi,
+    hasRtlChars,
+    dataUrlToUint8Array,
+    rasterizeTextToPng,
+    loadImageForPdf,
+    createZipBlob,
+  };
+})();
