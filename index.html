@@ -19,6 +19,7 @@
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
       --teal: #10b981;
+      --teal-dark: #0f766e;
       --link: #60a5fa;
       --faq-open: #f87171;
       --green: #4ade80;
@@ -36,6 +37,7 @@
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
       --teal: #059669;
+      --teal-dark: #0f766e;
       --link: #2563eb;
       --faq-open: #dc2626;
       --green: #15803d;
@@ -123,7 +125,8 @@
     .color-dot { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
     .color-dot.active { border-color: var(--teal); transform: scale(1.1); }
 
-    .action-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; background: #16a34a; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .action-btn { width: 100%; padding: 15px; border-radius: 999px; border: none; background: var(--teal-dark); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.15s; }
+    .action-btn:hover:not(:disabled) { opacity: 0.92; }
     .action-btn:disabled { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); cursor: not-allowed; }
     .status { text-align: center; font-size: 13px; color: var(--accent); min-height: 20px; font-weight: 500; }
 
@@ -141,7 +144,8 @@
     .sig-guide { position: absolute; left: 16px; right: 16px; bottom: 34px; border-bottom: 1px dashed var(--muted); pointer-events: none; text-align: center; }
     .sig-guide span { position: relative; top: 20px; font-size: 11.5px; color: var(--muted); }
     .preview-stage { position: relative; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px; display: flex; justify-content: center; }
-    #signPreviewCanvas { max-width: 100%; height: auto; border-radius: 6px; background: #fff; cursor: pointer; touch-action: manipulation; }
+    #signPreviewCanvas { max-width: 100%; height: auto; border-radius: 6px; background: #fff; cursor: grab; touch-action: none; }
+    #signPreviewCanvas:active { cursor: grabbing; }
 
     /* Info / Step / FAQ Cards */
     .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--card-shadow); }
@@ -463,7 +467,7 @@
       { id: 'pdf2img',   cat: 'convert',  icon: '🖼️', name: 'PDF to Images',   desc: 'Convert every page of a PDF into high-quality PNG images.',          accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
       { id: 'watermark', cat: 'stamp',    icon: '💧', name: 'Add Watermark',   desc: 'Stamp CONFIDENTIAL, DRAFT, or custom text with opacity & angle.',    accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
       { id: 'numbers',   cat: 'stamp',    icon: '🔢', name: 'Page Numbers',    desc: 'Add clean page numbers to the top or bottom of every page.',         accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
-      { id: 'sign',      cat: 'stamp',    icon: '✍️', name: 'Sign PDF',        desc: 'Create your signature, tap where to place it, and save your signed PDF.', accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' }
+      { id: 'sign',      cat: 'stamp',    icon: '✍️', name: 'Sign PDF',        desc: 'Create your signature, tap or drag to place it, and save your signed PDF.', accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' }
     ];
 
     const toolsGrid = document.getElementById('toolsGrid');
@@ -798,19 +802,19 @@
       };
     }
 
-    /* ================= 8. SIGN PDF (UPGRADED WITH DRAW/TYPE + TAP-TO-PLACE PREVIEW) ================= */
+    /* ================= 8. SIGN PDF (DRAG-TO-MOVE + CLEAN BORDERLESS PREVIEW) ================= */
     function getSignInfoHTML() {
       return `
         <div style="display:flex; flex-direction:column; gap:16px; margin-top:8px;">
           <div class="info-card">
             <h3>Sign PDF Online Free — Add Electronic Signature</h3>
-            <p>Sign rental agreements, permission slips, and approval forms straight from your phone or laptop. Draw with your finger or type your name, tap where it belongs, and save the signed PDF without ever uploading a contract.</p>
+            <p>Sign rental agreements, permission slips, and approval forms straight from your phone or laptop. Draw with your finger or type your name, tap or drag where it belongs, and save the signed PDF without ever uploading a contract.</p>
           </div>
           <div class="info-card">
             <h3>How to Use Sign PDF</h3>
             <div class="step-item"><div class="step-num">1</div><div><strong style="font-size:14px;">Open the PDF you need to sign</strong><p>Select your document locally to preview every page before placing your signature.</p></div></div>
             <div class="step-item"><div class="step-num">2</div><div><strong style="font-size:14px;">Draw or type your signature</strong><p>Sketch smoothly on the touch pad with Black, Navy, or Red ink, or switch to Type mode and enter your name.</p></div></div>
-            <div class="step-item"><div class="step-num">3</div><div><strong style="font-size:14px;">Position, resize, and save</strong><p>Select the page, tap directly on the preview to place your signature, adjust size, and download your signed PDF.</p></div></div>
+            <div class="step-item"><div class="step-num">3</div><div><strong style="font-size:14px;">Position, resize, and save</strong><p>Select the page, tap or drag directly on the preview to place your signature, adjust size, and save your signed PDF.</p></div></div>
           </div>
           <div class="info-card">
             <h3>Why Use Doc-Scan Studio?</h3>
@@ -833,8 +837,8 @@
       const pdfDoc = await PDFLib.PDFDocument.load(currentPdfBytes);
       const total = pdfDoc.getPageCount();
       let mode = 'draw', ink = '#1e293b', strokes = [], curStroke = null;
-      let sigX = 0.78, sigY = 0.85, sigSizePct = 30, selectedPage = 1;
-      let basePageCanvas = null;
+      let sigX = 0.78, sigY = 0.85, sigSizePct = 22, selectedPage = 1;
+      let basePageCanvas = null, isDraggingSig = false;
 
       let pageOpts = '';
       for (let i = 1; i <= total; i++) pageOpts += `<option value="${i}">Page ${i}</option>`;
@@ -889,13 +893,13 @@
             </div>
           </div>
           <div class="field">
-            <label><span>Signature size</span><span id="sigSizeVal">30%</span></label>
-            <input type="range" id="sigSizeSlider" min="12" max="60" value="30" />
+            <label><span>Signature size</span><span id="sigSizeVal">22%</span></label>
+            <input type="range" id="sigSizeSlider" min="10" max="60" value="22" />
           </div>
         </div>
 
         <div class="sub-card">
-          <div id="previewLabel" style="text-align:center; font-size:13px; color:var(--muted);">Tap anywhere on Page 1 to move your signature</div>
+          <div id="previewLabel" style="text-align:center; font-size:13px; color:var(--muted);">Tap or drag anywhere on Page 1 to move your signature</div>
           <div class="preview-stage"><canvas id="signPreviewCanvas"></canvas></div>
         </div>
 
@@ -923,7 +927,7 @@
       function updateBtnState() {
         const ready = hasSignature();
         doSignBtn.disabled = !ready;
-        doSignBtn.textContent = ready ? '✍️ Download Signed PDF' : '✍️ Create Signature First';
+        doSignBtn.textContent = ready ? '✍️ Apply Signature & Save' : '✍️ Create Signature First';
       }
 
       function redrawSigPad() {
@@ -962,7 +966,7 @@
         const tmp = document.createElement('canvas'); tmp.width = vp.width; tmp.height = vp.height;
         await page.render({ canvasContext: tmp.getContext('2d'), viewport: vp }).promise;
         basePageCanvas = tmp;
-        document.getElementById('previewLabel').textContent = `Tap anywhere on Page ${pageNum} to move your signature`;
+        document.getElementById('previewLabel').textContent = `Tap or drag anywhere on Page ${pageNum} to move your signature`;
         drawPreviewOverlay();
       }
 
@@ -977,23 +981,21 @@
         const x = Math.max(0, Math.min(previewCanvas.width - w, sigX * previewCanvas.width - w / 2));
         const y = Math.max(0, Math.min(previewCanvas.height - h, sigY * previewCanvas.height - h / 2));
         pCtx.drawImage(sigSrc, x, y, w, h);
-        pCtx.strokeStyle = '#10b981'; pCtx.lineWidth = 1.5; pCtx.setLineDash([4, 3]);
-        pCtx.strokeRect(x, y, w, h); pCtx.setLineDash([]);
       }
 
-      // Drawing events
-      const getPos = e => {
+      // Signature pad drawing
+      const getPadPos = e => {
         const r = sigCanvas.getBoundingClientRect();
         return { x: (e.clientX - r.left) * (sigCanvas.width / r.width), y: (e.clientY - r.top) * (sigCanvas.height / r.height) };
       };
       sigCanvas.addEventListener('pointerdown', e => {
         sigCanvas.setPointerCapture(e.pointerId);
-        curStroke = { color: ink, pts: [getPos(e)] };
+        curStroke = { color: ink, pts: [getPadPos(e)] };
         strokes.push(curStroke);
       });
       sigCanvas.addEventListener('pointermove', e => {
         if (!curStroke) return;
-        curStroke.pts.push(getPos(e));
+        curStroke.pts.push(getPadPos(e));
         redrawSigPad();
       });
       sigCanvas.addEventListener('pointerup', () => { curStroke = null; redrawSigPad(); });
@@ -1023,7 +1025,7 @@
         if (mode === 'type') drawPreviewOverlay();
       });
 
-      // Page, Quick Position, Size & Tap-to-place
+      // Page, Quick Position & Size
       document.getElementById('signPageSel').onchange = e => { selectedPage = Number(e.target.value); renderPagePreview(selectedPage); };
       toolPanel.querySelectorAll('[data-qpos]').forEach(b => b.onclick = () => {
         toolPanel.querySelectorAll('[data-qpos]').forEach(x => x.classList.remove('active')); b.classList.add('active');
@@ -1035,17 +1037,31 @@
         document.getElementById('sigSizeVal').textContent = sigSizePct + '%';
         drawPreviewOverlay();
       };
-      previewCanvas.addEventListener('click', e => {
-        const r = previewCanvas.getBoundingClientRect();
-        sigX = (e.clientX - r.left) / r.width;
-        sigY = (e.clientY - r.top) / r.height;
-        drawPreviewOverlay();
-      });
 
-      // Save Signed PDF
+      // Smooth tap & drag-to-move on preview canvas
+      function moveSigToPointer(e) {
+        const r = previewCanvas.getBoundingClientRect();
+        sigX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        sigY = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+        drawPreviewOverlay();
+      }
+      previewCanvas.addEventListener('pointerdown', e => {
+        if (!hasSignature()) return;
+        isDraggingSig = true;
+        previewCanvas.setPointerCapture(e.pointerId);
+        moveSigToPointer(e);
+      });
+      previewCanvas.addEventListener('pointermove', e => {
+        if (!isDraggingSig) return;
+        moveSigToPointer(e);
+      });
+      previewCanvas.addEventListener('pointerup', () => { isDraggingSig = false; });
+      previewCanvas.addEventListener('pointercancel', () => { isDraggingSig = false; });
+
+      // Apply Signature & Save
       doSignBtn.onclick = async () => {
         if (!hasSignature()) return;
-        statusMsg.textContent = 'Signing PDF...';
+        statusMsg.textContent = 'Applying signature...';
         const sigSrc = getSignatureCanvas();
         const pngData = await fetch(sigSrc.toDataURL('image/png')).then(r => r.arrayBuffer());
         const doc = await PDFLib.PDFDocument.load(currentPdfBytes);
@@ -1059,7 +1075,7 @@
         page.drawImage(sigImg, { x, y, width: sigW, height: sigH });
         const outName = (document.getElementById('signOutName').value.trim() || defaultOut).replace(/(\.pdf)?$/i, '.pdf');
         downloadBytes(await doc.save(), outName);
-        statusMsg.textContent = 'Done! Signed PDF downloaded.';
+        statusMsg.textContent = 'Done! Signed PDF saved.';
       };
 
       await renderPagePreview(1);
