@@ -18,6 +18,9 @@
       --muted: #94a3b8;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
+      --red: #b91c1c;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --red-text: #f87171;
       --teal: #10b981;
       --teal-dark: #0f766e;
       --link: #60a5fa;
@@ -36,6 +39,9 @@
       --muted: #475569;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.1);
+      --red-text: #dc2626;
       --teal: #059669;
       --teal-dark: #0f766e;
       --link: #2563eb;
@@ -87,6 +93,7 @@
     .workspace-shell { max-width: 660px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
     .tool-header { display: flex; align-items: flex-start; gap: 12px; }
     .back-btn { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 18px; cursor: pointer; flex-shrink: 0; }
+    .ws-icon { width: 42px; height: 42px; border-radius: 12px; background: rgba(37, 99, 235, 0.14); color: #60a5fa; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
     .tool-header h2 { font-size: 20px; font-weight: 700; }
     .tool-header p { font-size: 13px; color: var(--muted); }
 
@@ -94,18 +101,28 @@
     .upload-box { background: var(--surface); border: 2px dashed var(--border); border-radius: 20px; padding: 36px 20px; text-align: center; box-shadow: var(--card-shadow); display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .upload-icon { width: 54px; height: 54px; border-radius: 16px; background: rgba(37, 99, 235, 0.12); color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 24px; }
     [data-theme="dark"] .upload-icon { color: #60a5fa; }
-    .choose-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; padding: 12px 26px; border-radius: 999px; border: none; cursor: pointer; }
+    .choose-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; padding: 13px 28px; border-radius: 999px; border: none; cursor: pointer; }
     .choose-btn:hover { background: var(--accent-hover); }
     .local-note { font-size: 12px; color: var(--green); }
     input[type="file"] { display: none; }
 
+    /* Merge PDF Red Theme Accent */
+    .theme-merge .ws-icon { background: var(--red-soft); color: var(--red-text); }
+    .theme-merge .upload-box { border-color: rgba(239, 68, 68, 0.55); background: linear-gradient(180deg, rgba(185, 28, 28, 0.08), var(--surface)); }
+    .theme-merge .upload-icon { background: var(--red-soft); color: var(--red-text); }
+    .theme-merge .choose-btn { background: var(--red); }
+    .theme-merge .choose-btn:hover { background: #991b1b; }
+    .theme-merge .action-btn { background: var(--red); }
+
     /* Controls Panel */
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--card-shadow); }
     .sub-card { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .file-list { display: flex; flex-direction: column; gap: 8px; }
-    .file-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+    .file-list { display: flex; flex-direction: column; gap: 10px; }
+    .file-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+    .file-row[draggable="true"] { cursor: grab; }
+    .file-thumb { width: 38px; height: 48px; object-fit: cover; border-radius: 4px; background: #fff; border: 1px solid var(--border); flex-shrink: 0; }
     .file-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; flex: 1; }
-    .mini-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .mini-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .mini-btn.danger { color: var(--danger); }
 
     .field { display: flex; flex-direction: column; gap: 6px; }
@@ -153,6 +170,7 @@
     .info-card p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
     .step-item { display: flex; gap: 12px; align-items: flex-start; }
     .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--green-bg); color: var(--green); font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    .step-num.red { background: var(--red-soft); color: var(--red-text); }
     .why-item { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--muted); }
 
     /* FAQ Section */
@@ -269,6 +287,7 @@
     <section id="workspaceView" class="workspace-shell hidden">
       <div class="tool-header">
         <button class="back-btn" id="backBtn" title="Back to all tools">←</button>
+        <div class="ws-icon" id="wsIcon">📄</div>
         <div>
           <h2 id="wsTitle">Tool Name</h2>
           <p id="wsDesc">Tool description</p>
@@ -460,31 +479,35 @@
 
     /* ================= TOOLS REGISTRY ================= */
     const TOOLS = [
-      { id: 'merge',     cat: 'organize', icon: '🧩', name: 'Merge PDF',       desc: 'Combine multiple PDF files into one single document in any order.', accept: 'application/pdf', multiple: true,  btn: '+ Choose PDF Files' },
-      { id: 'split',     cat: 'organize', icon: '✂️', name: 'Split PDF',       desc: 'Extract specific pages or ranges (e.g. 1-3, 5) into a new PDF.',   accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
-      { id: 'organize',  cat: 'organize', icon: '🔄', name: 'Rotate & Delete', desc: 'Rotate individual pages 90° or delete unwanted pages visually.',     accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
-      { id: 'img2pdf',   cat: 'convert',  icon: '📷', name: 'Images to PDF',   desc: 'Scan or select photos (JPG/PNG) and turn them into a clean PDF.',    accept: 'image/*',         multiple: true,  btn: '+ Choose Photos' },
-      { id: 'pdf2img',   cat: 'convert',  icon: '🖼️', name: 'PDF to Images',   desc: 'Convert every page of a PDF into high-quality PNG images.',          accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
-      { id: 'watermark', cat: 'stamp',    icon: '💧', name: 'Add Watermark',   desc: 'Stamp CONFIDENTIAL, DRAFT, or custom text with opacity & angle.',    accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
-      { id: 'numbers',   cat: 'stamp',    icon: '🔢', name: 'Page Numbers',    desc: 'Add clean page numbers to the top or bottom of every page.',         accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
+      { id: 'merge',     cat: 'organize', icon: '🧩', name: 'Merge PDF',       desc: 'Add PDFs, reorder by dragging or arrows, and combine into one.',      accept: 'application/pdf', multiple: true,  btn: '+ Choose PDF Files', uploadTitle: 'Select PDF files to merge', uploadHint: 'Tap below to choose 2 or more PDFs, or drop them here.' },
+      { id: 'split',     cat: 'organize', icon: '✂️', name: 'Split PDF',       desc: 'Extract specific pages or ranges (e.g. 1-3, 5) into a new PDF.',       accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
+      { id: 'organize',  cat: 'organize', icon: '🔄', name: 'Rotate & Delete', desc: 'Rotate individual pages 90° or delete unwanted pages visually.',         accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
+      { id: 'img2pdf',   cat: 'convert',  icon: '📷', name: 'Images to PDF',   desc: 'Scan or select photos (JPG/PNG) and turn them into a clean PDF.',        accept: 'image/*',         multiple: true,  btn: '+ Choose Photos' },
+      { id: 'pdf2img',   cat: 'convert',  icon: '🖼️', name: 'PDF to Images',   desc: 'Convert every page of a PDF into high-quality PNG images.',              accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
+      { id: 'watermark', cat: 'stamp',    icon: '💧', name: 'Add Watermark',   desc: 'Stamp CONFIDENTIAL, DRAFT, or custom text with opacity & angle.',        accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
+      { id: 'numbers',   cat: 'stamp',    icon: '🔢', name: 'Page Numbers',    desc: 'Add clean page numbers to the top or bottom of every page.',             accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
       { id: 'sign',      cat: 'stamp',    icon: '✍️', name: 'Sign PDF',        desc: 'Create your signature, tap or drag to place it, and save your signed PDF.', accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' }
     ];
 
     const toolsGrid = document.getElementById('toolsGrid');
+    const wsIcon = document.getElementById('wsIcon');
     const wsTitle = document.getElementById('wsTitle');
     const wsDesc = document.getElementById('wsDesc');
     const uploadBox = document.getElementById('uploadBox');
     const uploadTitle = document.getElementById('uploadTitle');
+    const uploadHint = document.getElementById('uploadHint');
     const chooseBtnLabel = document.getElementById('chooseBtnLabel');
     const fileInput = document.getElementById('fileInput');
     const toolPanel = document.getElementById('toolPanel');
     const statusMsg = document.getElementById('statusMsg');
 
     let currentTool = null;
-    let loadedFiles = [];
+    let loadedFiles = []; // for img2pdf
+    let mergeItems = [];  // { file, thumb }
     let currentPdfBytes = null;
     let currentFileName = 'document.pdf';
     let organizePages = [];
+    let dragSrcIdx = null;
 
     function renderGrid(filter = 'all') {
       toolsGrid.innerHTML = '';
@@ -507,9 +530,10 @@
     });
 
     function goHome() {
-      currentTool = null; loadedFiles = []; currentPdfBytes = null;
+      currentTool = null; loadedFiles = []; mergeItems = []; currentPdfBytes = null;
       fileInput.value = ''; toolPanel.innerHTML = ''; toolExtraInfo.innerHTML = '';
       toolPanel.classList.add('hidden'); uploadBox.classList.remove('hidden'); statusMsg.textContent = '';
+      workspaceView.classList.remove('theme-merge');
       showOnly(homeView);
     }
     document.getElementById('backBtn').onclick = goHome;
@@ -517,14 +541,17 @@
     document.querySelectorAll('[data-gohome]').forEach(b => b.onclick = goHome);
 
     function openTool(tool) {
-      currentTool = tool; loadedFiles = []; currentPdfBytes = null;
+      currentTool = tool; loadedFiles = []; mergeItems = []; currentPdfBytes = null;
       fileInput.value = ''; fileInput.accept = tool.accept; fileInput.multiple = tool.multiple;
+      wsIcon.textContent = tool.icon;
       wsTitle.textContent = tool.name; wsDesc.textContent = tool.desc;
-      uploadTitle.textContent = `Select files for ${tool.name}`;
+      uploadTitle.textContent = tool.uploadTitle || `Select files for ${tool.name}`;
+      uploadHint.textContent = tool.uploadHint || 'Choose a file from your phone or computer.';
       chooseBtnLabel.textContent = tool.btn;
       toolPanel.innerHTML = ''; toolPanel.classList.add('hidden');
       uploadBox.classList.remove('hidden'); statusMsg.textContent = '';
-      toolExtraInfo.innerHTML = tool.id === 'sign' ? getSignInfoHTML() : '';
+      workspaceView.classList.toggle('theme-merge', tool.id === 'merge');
+      toolExtraInfo.innerHTML = tool.id === 'merge' ? getMergeInfoHTML() : tool.id === 'sign' ? getSignInfoHTML() : '';
       showOnly(workspaceView);
     }
 
@@ -541,15 +568,35 @@
       return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255 };
     }
 
+    async function makePdfThumb(file) {
+      if (typeof pdfjsLib === 'undefined') return null;
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+        const page = await pdf.getPage(1);
+        const vp = page.getViewport({ scale: 0.25 });
+        const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        return c.toDataURL('image/jpeg', 0.7);
+      } catch { return null; }
+    }
+
     fileInput.addEventListener('change', async (e) => {
       const files = Array.from(e.target.files);
       if (!files.length || !currentTool) return;
       statusMsg.textContent = 'Loading...';
       try {
-        if (currentTool.id === 'merge' || currentTool.id === 'img2pdf') {
+        if (currentTool.id === 'merge') {
+          for (const f of files) {
+            const thumb = await makePdfThumb(f);
+            mergeItems.push({ file: f, thumb });
+          }
+          uploadBox.classList.add('hidden'); toolPanel.classList.remove('hidden');
+          renderMergeUI();
+        } else if (currentTool.id === 'img2pdf') {
           loadedFiles = loadedFiles.concat(files);
           uploadBox.classList.add('hidden'); toolPanel.classList.remove('hidden');
-          if (currentTool.id === 'merge') renderMergeUI(); else renderImg2PdfUI();
+          renderImg2PdfUI();
         } else {
           const file = files[0];
           currentFileName = file.name;
@@ -569,42 +616,104 @@
       fileInput.value = '';
     });
 
-    /* ================= 1. MERGE PDF ================= */
+    /* ================= 1. MERGE PDF (THUMBNAILS + DRAG/ARROWS + INFO/FAQ) ================= */
+    function getMergeInfoHTML() {
+      return `
+        <div style="display:flex; flex-direction:column; gap:16px; margin-top:8px;">
+          <div class="info-card">
+            <h3>Merge PDF Files Online Free — Combine PDFs in Browser</h3>
+            <p>Combine contracts, receipts, lecture notes, or scanned packets into a single organized PDF right inside your browser. With Doc-Scan Studio, merging happens entirely on your device so private records stay yours.</p>
+          </div>
+          <div class="info-card">
+            <h3>How to Use Merge PDF</h3>
+            <div class="step-item"><div class="step-num red">1</div><div><strong style="font-size:14px;">Select two or more PDFs</strong><p>Tap Choose PDF Files or drag documents from your phone or desktop into the workspace.</p></div></div>
+            <div class="step-item"><div class="step-num red">2</div><div><strong style="font-size:14px;">Reorder with drag or arrows</strong><p>Check each first-page thumbnail, then drag handles or tap the up and down arrows to set the exact order.</p></div></div>
+            <div class="step-item"><div class="step-num red">3</div><div><strong style="font-size:14px;">Merge and download instantly</strong><p>Pick a custom filename, tap Merge PDFs, and save your combined PDF in seconds with one tap.</p></div></div>
+          </div>
+          <div class="info-card">
+            <h3>Why Use Doc-Scan Studio?</h3>
+            <div class="why-item"><span>🛡️</span><span>100% local browser processing—your PDFs are never uploaded to any remote server.</span></div>
+            <div class="why-item"><span>🛡️</span><span>No file count caps, watermarks, or forced account sign-ups.</span></div>
+            <div class="why-item"><span>🛡️</span><span>Works offline after your first visit so you can combine files anywhere.</span></div>
+          </div>
+          <div class="info-card">
+            <h3>Merge PDF FAQ</h3>
+            <div class="faq-list">
+              <div class="faq-item open"><button type="button" class="faq-q"><span>Can I merge PDF files on my phone without uploading them?</span><span class="faq-chev">›</span></button><div class="faq-a">Yes. Doc-Scan Studio combines documents locally inside your mobile browser memory using pdf-lib, so sensitive files never travel over the internet.</div></div>
+              <div class="faq-item"><button type="button" class="faq-q"><span>Does merging reduce the quality of text or images?</span><span class="faq-chev">›</span></button><div class="faq-a">No. Pages are copied directly from each original PDF without re-rasterizing, keeping text sharp, searchable, and identical in quality.</div></div>
+              <div class="faq-item"><button type="button" class="faq-q"><span>How do I change the order of PDFs before merging?</span><span class="faq-chev">›</span></button><div class="faq-a">Use the drag handle on desktop or the up and down arrow buttons beside each file on mobile to arrange documents in any sequence.</div></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
     function renderMergeUI() {
+      const prevName = document.getElementById('mergeOutName') ? document.getElementById('mergeOutName').value : 'Doc-Scan-merged.pdf';
       toolPanel.innerHTML = `
         <div class="file-list" id="mergeList"></div>
-        <label for="fileInput" class="choose-btn" style="align-self:center; font-size:13px; padding:9px 18px;">+ Add More PDFs</label>
-        <button class="action-btn" id="doMerge">Merge ${loadedFiles.length} PDFs & Download</button>`;
+        <label for="fileInput" class="choose-btn" style="align-self:center; font-size:13px; padding:10px 20px;">+ Add More PDFs</label>
+        <div class="field">
+          <label>Output filename</label>
+          <input type="text" id="mergeOutName" class="text-input" value="${prevName}" />
+        </div>
+        <button class="action-btn" id="doMerge">Merge ${mergeItems.length} PDFs &amp; Download</button>`;
       const list = document.getElementById('mergeList');
-      loadedFiles.forEach((f, idx) => {
-        const row = document.createElement('div'); row.className = 'file-row';
-        row.innerHTML = `<span class="file-row-name">${idx + 1}. ${f.name}</span>
-          <button class="mini-btn" onclick="moveItem(${idx}, -1)">↑</button>
-          <button class="mini-btn" onclick="moveItem(${idx}, 1)">↓</button>
-          <button class="mini-btn danger" onclick="removeItem(${idx})">✕</button>`;
+      mergeItems.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'file-row';
+        row.draggable = true;
+        row.innerHTML = `
+          <span style="color:var(--muted); font-size:14px; cursor:grab;">⋮⋮</span>
+          ${item.thumb ? `<img class="file-thumb" src="${item.thumb}" />` : ''}
+          <span class="file-row-name">${idx + 1}. ${item.file.name}</span>
+          <button class="mini-btn" onclick="moveMerge(${idx}, -1)">↑</button>
+          <button class="mini-btn" onclick="moveMerge(${idx}, 1)">↓</button>
+          <button class="mini-btn danger" onclick="removeMerge(${idx})">✕</button>`;
+        row.addEventListener('dragstart', () => { dragSrcIdx = idx; });
+        row.addEventListener('dragover', e => e.preventDefault());
+        row.addEventListener('drop', e => {
+          e.preventDefault();
+          if (dragSrcIdx === null || dragSrcIdx === idx) return;
+          const [moved] = mergeItems.splice(dragSrcIdx, 1);
+          mergeItems.splice(idx, 0, moved);
+          dragSrcIdx = null;
+          renderMergeUI();
+        });
         list.appendChild(row);
       });
       document.getElementById('doMerge').onclick = async () => {
-        if (loadedFiles.length < 2) { statusMsg.textContent = 'Add at least 2 PDF files to merge.'; return; }
+        if (mergeItems.length < 2) { statusMsg.textContent = 'Add at least 2 PDF files to merge.'; return; }
         statusMsg.textContent = 'Merging PDFs...';
         const merged = await PDFLib.PDFDocument.create();
-        for (const f of loadedFiles) {
-          const doc = await PDFLib.PDFDocument.load(await f.arrayBuffer());
+        for (const item of mergeItems) {
+          const doc = await PDFLib.PDFDocument.load(await item.file.arrayBuffer());
           const pages = await merged.copyPages(doc, doc.getPageIndices());
           pages.forEach(p => merged.addPage(p));
         }
-        downloadBytes(await merged.save(), 'merged_document.pdf');
+        const outName = (document.getElementById('mergeOutName').value.trim() || 'Doc-Scan-merged.pdf').replace(/(\.pdf)?$/i, '.pdf');
+        downloadBytes(await merged.save(), outName);
         statusMsg.textContent = 'Done! Merged PDF downloaded.';
       };
     }
+    window.moveMerge = (idx, dir) => {
+      const t = idx + dir; if (t < 0 || t >= mergeItems.length) return;
+      [mergeItems[idx], mergeItems[t]] = [mergeItems[t], mergeItems[idx]];
+      renderMergeUI();
+    };
+    window.removeMerge = (idx) => {
+      mergeItems.splice(idx, 1);
+      if (!mergeItems.length) { openTool(currentTool); return; }
+      renderMergeUI();
+    };
+
     window.moveItem = (idx, dir) => {
       const t = idx + dir; if (t < 0 || t >= loadedFiles.length) return;
       [loadedFiles[idx], loadedFiles[t]] = [loadedFiles[t], loadedFiles[idx]];
-      if (currentTool.id === 'merge') renderMergeUI(); else renderImg2PdfUI();
+      renderImg2PdfUI();
     };
     window.removeItem = (idx) => {
       loadedFiles.splice(idx, 1); if (!loadedFiles.length) { openTool(currentTool); return; }
-      if (currentTool.id === 'merge') renderMergeUI(); else renderImg2PdfUI();
+      renderImg2PdfUI();
     };
 
     /* ================= 2. SPLIT PDF ================= */
@@ -614,7 +723,7 @@
       toolPanel.innerHTML = `
         <div class="file-row"><span class="file-row-name">${currentFileName} (${total} pages)</span></div>
         <div class="field"><label>Pages to extract (e.g. 1-3, 5)</label><input type="text" id="splitRange" class="text-input" value="1-${Math.min(total, 2)}" /></div>
-        <button class="action-btn" id="doSplit">Extract Pages & Download PDF</button>`;
+        <button class="action-btn" id="doSplit">Extract Pages &amp; Download PDF</button>`;
       document.getElementById('doSplit').onclick = async () => {
         const indices = [];
         document.getElementById('splitRange').value.split(',').forEach(part => {
@@ -751,7 +860,7 @@
           <div class="color-dot" data-c="#475569" style="background:#475569;"></div>
           <div class="color-dot" data-c="#000000" style="background:#000000; border:1px solid #475569;"></div>
         </div></div>
-        <button class="action-btn" id="doWm">Apply Watermark & Download</button>`;
+        <button class="action-btn" id="doWm">Apply Watermark &amp; Download</button>`;
       toolPanel.querySelectorAll('.preset-btn').forEach(b => b.onclick = () => {
         toolPanel.querySelectorAll('.preset-btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
         document.getElementById('wmText').value = b.dataset.t;
@@ -784,7 +893,7 @@
         <div class="file-row"><span class="file-row-name">${currentFileName}</span></div>
         <div class="field"><label>Position</label><select id="numPos"><option value="bc">Bottom Center</option><option value="br">Bottom Right</option><option value="tr">Top Right</option></select></div>
         <div class="field"><label>Format</label><select id="numFmt"><option value="n">1, 2, 3</option><option value="page">Page 1, Page 2</option><option value="of">1 / N</option></select></div>
-        <button class="action-btn" id="doNum">Add Page Numbers & Download</button>`;
+        <button class="action-btn" id="doNum">Add Page Numbers &amp; Download</button>`;
       document.getElementById('doNum').onclick = async () => {
         statusMsg.textContent = 'Adding page numbers...';
         const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -802,7 +911,7 @@
       };
     }
 
-    /* ================= 8. SIGN PDF (DRAG-TO-MOVE + CLEAN BORDERLESS PREVIEW) ================= */
+    /* ================= 8. SIGN PDF (DRAG-TO-MOVE + BORDERLESS PREVIEW) ================= */
     function getSignInfoHTML() {
       return `
         <div style="display:flex; flex-direction:column; gap:16px; margin-top:8px;">
@@ -920,33 +1029,23 @@
       const typeInput = document.getElementById('typeSigInput');
       const doSignBtn = document.getElementById('doSign');
 
-      function hasSignature() {
-        return mode === 'draw' ? strokes.length > 0 : typeInput.value.trim().length > 0;
-      }
-
+      function hasSignature() { return mode === 'draw' ? strokes.length > 0 : typeInput.value.trim().length > 0; }
       function updateBtnState() {
         const ready = hasSignature();
         doSignBtn.disabled = !ready;
         doSignBtn.textContent = ready ? '✍️ Apply Signature & Save' : '✍️ Create Signature First';
       }
-
       function redrawSigPad() {
         sCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
         for (const st of strokes) {
           if (st.pts.length < 2) continue;
-          sCtx.beginPath();
-          sCtx.strokeStyle = st.color;
-          sCtx.lineWidth = 4;
-          sCtx.lineCap = 'round';
-          sCtx.lineJoin = 'round';
+          sCtx.beginPath(); sCtx.strokeStyle = st.color; sCtx.lineWidth = 4; sCtx.lineCap = 'round'; sCtx.lineJoin = 'round';
           sCtx.moveTo(st.pts[0].x, st.pts[0].y);
           for (let i = 1; i < st.pts.length; i++) sCtx.lineTo(st.pts[i].x, st.pts[i].y);
           sCtx.stroke();
         }
-        updateBtnState();
-        drawPreviewOverlay();
+        updateBtnState(); drawPreviewOverlay();
       }
-
       function getSignatureCanvas() {
         if (mode === 'draw') return sigCanvas;
         const c = document.createElement('canvas'); c.width = 560; c.height = 180;
@@ -956,7 +1055,6 @@
         ctx.fillText(typeInput.value.trim(), c.width / 2, c.height / 2);
         return c;
       }
-
       async function renderPagePreview(pageNum) {
         if (typeof pdfjsLib === 'undefined') return;
         const pdf = await pdfjsLib.getDocument({ data: currentPdfBytes.slice() }).promise;
@@ -969,7 +1067,6 @@
         document.getElementById('previewLabel').textContent = `Tap or drag anywhere on Page ${pageNum} to move your signature`;
         drawPreviewOverlay();
       }
-
       function drawPreviewOverlay() {
         if (!basePageCanvas) return;
         pCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
@@ -983,7 +1080,6 @@
         pCtx.drawImage(sigSrc, x, y, w, h);
       }
 
-      // Signature pad drawing
       const getPadPos = e => {
         const r = sigCanvas.getBoundingClientRect();
         return { x: (e.clientX - r.left) * (sigCanvas.width / r.width), y: (e.clientY - r.top) * (sigCanvas.height / r.height) };
@@ -993,17 +1089,12 @@
         curStroke = { color: ink, pts: [getPadPos(e)] };
         strokes.push(curStroke);
       });
-      sigCanvas.addEventListener('pointermove', e => {
-        if (!curStroke) return;
-        curStroke.pts.push(getPadPos(e));
-        redrawSigPad();
-      });
+      sigCanvas.addEventListener('pointermove', e => { if (!curStroke) return; curStroke.pts.push(getPadPos(e)); redrawSigPad(); });
       sigCanvas.addEventListener('pointerup', () => { curStroke = null; redrawSigPad(); });
 
       document.getElementById('undoSig').onclick = () => { strokes.pop(); redrawSigPad(); };
       document.getElementById('clearSig').onclick = () => { strokes = []; redrawSigPad(); };
 
-      // Mode switch
       document.getElementById('modeDraw').onclick = () => {
         mode = 'draw';
         document.getElementById('modeDraw').classList.add('active'); document.getElementById('modeType').classList.remove('active');
@@ -1018,14 +1109,12 @@
       };
       typeInput.addEventListener('input', () => { updateBtnState(); drawPreviewOverlay(); });
 
-      // Ink colors
       toolPanel.querySelectorAll('.color-dot').forEach(d => d.onclick = () => {
         toolPanel.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active'));
         d.classList.add('active'); ink = d.dataset.ink;
         if (mode === 'type') drawPreviewOverlay();
       });
 
-      // Page, Quick Position & Size
       document.getElementById('signPageSel').onchange = e => { selectedPage = Number(e.target.value); renderPagePreview(selectedPage); };
       toolPanel.querySelectorAll('[data-qpos]').forEach(b => b.onclick = () => {
         toolPanel.querySelectorAll('[data-qpos]').forEach(x => x.classList.remove('active')); b.classList.add('active');
@@ -1038,7 +1127,6 @@
         drawPreviewOverlay();
       };
 
-      // Smooth tap & drag-to-move on preview canvas
       function moveSigToPointer(e) {
         const r = previewCanvas.getBoundingClientRect();
         sigX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
@@ -1047,18 +1135,12 @@
       }
       previewCanvas.addEventListener('pointerdown', e => {
         if (!hasSignature()) return;
-        isDraggingSig = true;
-        previewCanvas.setPointerCapture(e.pointerId);
-        moveSigToPointer(e);
+        isDraggingSig = true; previewCanvas.setPointerCapture(e.pointerId); moveSigToPointer(e);
       });
-      previewCanvas.addEventListener('pointermove', e => {
-        if (!isDraggingSig) return;
-        moveSigToPointer(e);
-      });
+      previewCanvas.addEventListener('pointermove', e => { if (!isDraggingSig) return; moveSigToPointer(e); });
       previewCanvas.addEventListener('pointerup', () => { isDraggingSig = false; });
       previewCanvas.addEventListener('pointercancel', () => { isDraggingSig = false; });
 
-      // Apply Signature & Save
       doSignBtn.onclick = async () => {
         if (!hasSignature()) return;
         statusMsg.textContent = 'Applying signature...';
