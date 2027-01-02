@@ -82,6 +82,12 @@
     .faq-item.open .faq-q { color: #f87171; }
     .faq-a { display: none; padding: 0 16px 14px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
     .faq-item.open .faq-a { display: block; }
+    .more-list { display: flex; flex-direction: column; gap: 10px; }
+    .more-link { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); text-decoration: none; color: var(--text); transition: border-color 0.15s; }
+    .more-link:hover { border-color: var(--sky); }
+    .more-ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
+    .more-link strong { display: block; font-size: 14.5px; }
+    .more-link span { font-size: 12.5px; color: var(--muted); }
     .status { font-size: 13px; color: var(--sky-text); text-align: center; min-height: 18px; font-weight: 600; }
   </style>
 </head>
@@ -232,6 +238,19 @@
       <div class="faq-item">
         <button type="button" class="faq-q"><span>Does adding a watermark work without internet?</span><span>⌄</span></button>
         <div class="faq-a">Yes. After loading Doc-Scan Studio once, you can watermark documents offline right from your phone or laptop.</div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>More Free PDF Tools</h3>
+      <div class="more-list">
+        <a class="more-link" href="./"><div class="more-ico" style="background:rgba(239,68,68,0.16); color:#f87171;">🧩</div><div><strong>Merge PDF</strong><span>Combine multiple PDFs in any order</span></div></a>
+        <a class="more-link" href="./split.html"><div class="more-ico" style="background:rgba(37,99,235,0.18); color:#60a5fa;">✂️</div><div><strong>Split PDF</strong><span>Extract specific pages or ranges</span></div></a>
+        <a class="more-link" href="./"><div class="more-ico" style="background:rgba(234,88,12,0.16); color:#fb923c;">📷</div><div><strong>Image to PDF</strong><span>Turn JPG &amp; PNG photos into PDF</span></div></a>
+        <a class="more-link" href="./"><div class="more-ico" style="background:rgba(34,197,94,0.16); color:#4ade80;">🔄</div><div><strong>Organize &amp; Rotate PDF</strong><span>Reorder, rotate &amp; delete pages</span></div></a>
+        <a class="more-link" href="./"><div class="more-ico" style="background:rgba(20,184,166,0.16); color:#2dd4bf;">✍️</div><div><strong>Sign PDF</strong><span>Draw or type your signature</span></div></a>
+        <a class="more-link" href="./page-numbers.html"><div class="more-ico" style="background:rgba(99,102,241,0.18); color:#818cf8;">🔢</div><div><strong>Page Numbers</strong><span>Add clean page numbering</span></div></a>
+        <a class="more-link" href="./pdf-to-image.html"><div class="more-ico" style="background:rgba(244,63,94,0.16); color:#fb7185;">🖼️</div><div><strong>PDF to Images</strong><span>Save pages as PNG or JPG</span></div></a>
       </div>
     </div>
   </main>
