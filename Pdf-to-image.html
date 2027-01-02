@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d1117" id="metaThemeColor" />
+  <title>PDF to Images — Doc-Scan Studio</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117; --surface: #131922; --surface-2: #1c2431; --border: #253041;
+      --text: #f0f6fc; --muted: #94a3b8; --rose: #be185d; --rose-hover: #9d174d;
+      --rose-soft: rgba(244, 63, 94, 0.16); --rose-text: #fb7185;
+      --green: #4ade80; --green-bg: rgba(34, 197, 94, 0.14); --save-btn: #15803d;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --border: #e2e8f0;
+      --text: #0f172a; --muted: #475569; --rose: #be185d; --rose-hover: #9d174d;
+      --rose-soft: rgba(190, 24, 93, 0.12); --rose-text: #be185d;
+      --green: #15803d; --green-bg: rgba(22, 163, 74, 0.1); --save-btn: #15803d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 104px; }
+    header { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; }
+    .hdr { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 17px; }
+    .brand-badge { width: 32px; height: 32px; border-radius: 9px; background: #dc2626; color: #fff; display: grid; place-items: center; }
+    .priv { font-size: 12px; font-weight: 600; color: var(--green); background: var(--green-bg); border: 1px solid rgba(74,222,128,0.3); padding: 5px 10px; border-radius: 999px; }
+    .theme-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    main { max-width: 680px; margin: 0 auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 16px; }
+    .hidden { display: none !important; }
+    .tool-top { display: flex; align-items: center; gap: 12px; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 18px; cursor: pointer; text-decoration: none; display: grid; place-items: center; flex-shrink: 0; }
+    .tool-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--rose-soft); color: var(--rose-text); display: grid; place-items: center; font-size: 19px; flex-shrink: 0; }
+    .tool-top h1 { font-size: 20px; font-weight: 800; }
+    .tool-top p { font-size: 13px; color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .upload { border: 2px dashed rgba(244,63,94,0.5); border-radius: 20px; padding: 36px 20px; text-align: center; background: var(--surface); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .btn-rose { background: var(--rose); color: #fff; border: none; border-radius: 999px; padding: 13px 24px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn-rose:hover:not(:disabled) { background: var(--rose-hover); }
+    .btn-rose:disabled { opacity: 0.5; cursor: not-allowed; }
+    .file-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    input[type="file"] { display: none; }
+    .seg { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 4px; gap: 4px; }
+    .seg button { flex: 1; border: none; background: transparent; color: var(--muted); padding: 11px 8px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .seg button.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.22); }
+    .hint { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .sticky-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: rgba(13,17,23,0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 12px 16px; }
+    [data-theme="light"] .sticky-bar { background: rgba(255,255,255,0.94); }
+    .sticky-inner { max-width: 680px; margin: 0 auto; }
+    .sticky-bar .btn-rose { width: 100%; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .img-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .img-card img { width: 100%; height: 165px; object-fit: contain; background: #fff; border-radius: 8px; }
+    .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .info-card h2, .info-card h3 { font-size: 17px; font-weight: 800; }
+    .info-card p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .step { display: flex; gap: 12px; align-items: flex-start; }
+    .step-n { width: 26px; height: 26px; border-radius: 50%; background: var(--rose-soft); color: var(--rose-text); font-size: 12.5px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0; margin-top: 2px; }
+    .why { display: flex; gap: 10px; font-size: 13.5px; color: var(--muted); }
+    .faq-item { border: 1px solid var(--border); border-radius: 14px; background: var(--bg); overflow: hidden; }
+    .faq-q { width: 100%; background: transparent; border: none; color: var(--text); padding: 14px 16px; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
+    .faq-item.open .faq-q { color: var(--rose-text); }
+    .faq-a { display: none; padding: 0 16px 14px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .faq-item.open .faq-a { display: block; }
+    .status { font-size: 13px; color: var(--rose-text); text-align: center; min-height: 18px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr">
+      <a class="brand" href="./"><span class="brand-badge">📄</span><span>Doc-Scan Studio</span></a>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="priv">🛡️ 100% Private</span>
+        <button type="button" class="theme-btn" id="themeBtn">☀️ Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tool-top">
+      <a class="icon-btn" href="./" title="Back">←</a>
+      <div class="tool-icon">🖼️</div>
+      <div>
+        <h1>PDF to Images</h1>
+        <p>Render crisp PNG or JPG images and save individually or all in a ZIP.</p>
+      </div>
+    </div>
+
+    <div class="upload" id="uploadBox">
+      <div style="font-size:28px;">⬆️</div>
+      <h3>Select a PDF to convert</h3>
+      <p class="hint">Rendered locally with PDF.js — your document never leaves your device.</p>
+      <label for="pdfFile" class="btn-rose">+ Choose PDF File</label>
+      <input type="file" id="pdfFile" accept="application/pdf" />
+    </div>
+
+    <div id="controlsView" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card file-bar">
+        <span id="fileMeta" style="font-weight:700; font-size:13.5px;"></span>
+        <label for="pdfFile" class="pill">Change PDF</label>
+      </div>
+
+      <div class="card">
+        <label style="font-size:13px; font-weight:700; color:var(--muted);">Image format</label>
+        <div class="seg" id="fmtSeg">
+          <button type="button" class="active" data-fmt="png">PNG (Crisp)</button>
+          <button type="button" data-fmt="jpg">JPG (Smaller)</button>
+        </div>
+
+        <label style="font-size:13px; font-weight:700; color:var(--muted); margin-top:4px;">Resolution</label>
+        <div class="seg" id="scaleSeg">
+          <button type="button" data-scale="1.5">1.5×</button>
+          <button type="button" class="active" data-scale="2">2× High</button>
+          <button type="button" data-scale="3">3× Ultra</button>
+        </div>
+
+        <p class="hint" id="renderHint"></p>
+      </div>
+
+      <div id="outputBar" class="card file-bar hidden">
+        <span id="outCount" style="font-weight:700; font-size:13.5px;"></span>
+        <button type="button" class="pill" id="zipBtn" style="background:var(--save-btn); color:#fff; border-color:transparent;">⬇ Download All (ZIP)</button>
+      </div>
+      <div class="grid" id="imgGrid"></div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="info-card">
+      <h2>PDF to Images Converter Online Free — PNG &amp; JPG</h2>
+      <p>Turn PDF flyers, slides, receipts, and forms into shareable PNG or JPG images ready for messaging apps or social media. Render high-resolution images privately on your device and download one page or every page in a single ZIP.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>How to Use PDF to Images</h3>
+      <div class="step"><div class="step-n">1</div><div><strong>Select your PDF file</strong><p>Tap Choose PDF File to open your document locally in your browser.</p></div></div>
+      <div class="step"><div class="step-n">2</div><div><strong>Pick format and sharpness</strong><p>Choose PNG for crisp text and graphics or JPG for smaller file sizes, then select 1.5×, 2× High, or 3× Ultra resolution.</p></div></div>
+      <div class="step"><div class="step-n">3</div><div><strong>Download images or ZIP</strong><p>Save individual page images with one tap, or bundle every page into a single ZIP file instantly.</p></div></div>
+    </div>
+
+    <div class="info-card">
+      <h3>Why Use Doc-Scan Studio?</h3>
+      <div class="why"><span>🛡️</span><span>100% local rendering using PDF.js—your documents are never uploaded.</span></div>
+      <div class="why"><span>🛡️</span><span>Zero-dependency in-browser ZIP packaging works cleanly on iPhone, Android, and desktop.</span></div>
+      <div class="why"><span>🛡️</span><span>High-DPI export up to 3× scale produces crisp, legible images.</span></div>
+    </div>
+
+    <div class="info-card">
+      <h3>PDF to Images FAQ</h3>
+      <div class="faq-item open">
+        <button type="button" class="faq-q"><span>Should I export PDF pages as PNG or JPG?</span><span>⌄</span></button>
+        <div class="faq-a">Choose PNG for sharp text, diagrams, and crisp edges. Choose JPG when you want smaller file sizes for easy emailing or messaging.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q"><span>Can I download all converted pages at once?</span><span>⌄</span></button>
+        <div class="faq-a">Yes. Tap Download All (ZIP) to bundle every rendered page into one clean ZIP archive without triggering multiple download popups.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q"><span>Are PDF pages sent to a server to convert?</span><span>⌄</span></button>
+        <div class="faq-a">No. Every page is rendered directly on an HTML5 canvas inside your browser.</div>
+      </div>
+    </div>
+  </main>
+
+  <div class="sticky-bar hidden" id="stickyBar">
+    <div class="sticky-inner">
+      <button type="button" class="btn-rose" id="convertBtn">🖼️ Convert to PNG</button>
+    </div>
+  </div>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const themeBtn = document.getElementById('themeBtn');
+    const metaTheme = document.getElementById('metaThemeColor');
+    function setTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      themeBtn.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+      metaTheme.content = t === 'dark' ? '#0d1117' : '#f8fafc';
+      localStorage.setItem('docscan-theme', t);
+    }
+    setTheme(localStorage.getItem('docscan-theme') || 'dark');
+    themeBtn.onclick = () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+
+    document.querySelectorAll('.faq-q').forEach(btn => {
+      btn.onclick = () => btn.parentElement.classList.toggle('open');
+    });
+
+    const pdfFile = document.getElementById('pdfFile');
+    const uploadBox = document.getElementById('uploadBox');
+    const controlsView = document.getElementById('controlsView');
+    const stickyBar = document.getElementById('stickyBar');
+    const convertBtn = document.getElementById('convertBtn');
+    const imgGrid = document.getElementById('imgGrid');
+    const outputBar = document.getElementById('outputBar');
+    const statusEl = document.getElementById('status');
+    const renderHint = document.getElementById('renderHint');
+
+    let fmt = 'png', scale = 2, srcBytes = null, baseName = 'document', pageCount = 0, renderedFiles = [];
+
+    function updateConvertLabel() {
+      convertBtn.textContent = fmt === 'png' ? '🖼️ Convert to PNG' : '🖼️ Convert to JPG';
+      renderHint.textContent = pageCount
+        ? `All ${pageCount} page${pageCount > 1 ? 's' : ''} will render cleanly on your device. Download individually or all together as a ZIP archive.`
+        : '';
+    }
+
+    document.querySelectorAll('#fmtSeg button').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('#fmtSeg button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); fmt = b.dataset.fmt; updateConvertLabel();
+      };
+    });
+    document.querySelectorAll('#scaleSeg button').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('#scaleSeg button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); scale = Number(b.dataset.scale);
+      };
+    });
+
+    pdfFile.onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      srcBytes = new Uint8Array(await file.arrayBuffer());
+      baseName = file.name.replace(/\.pdf$/i, '');
+      const doc = await pdfjsLib.getDocument({ data: srcBytes.slice() }).promise;
+      pageCount = doc.numPages;
+      renderedFiles = [];
+      imgGrid.innerHTML = '';
+      outputBar.classList.add('hidden');
+      document.getElementById('fileMeta').textContent = `${file.name} · ${pageCount} page${pageCount > 1 ? 's' : ''}`;
+      uploadBox.classList.add('hidden');
+      controlsView.classList.remove('hidden');
+      stickyBar.classList.remove('hidden');
+      updateConvertLabel();
+      pdfFile.value = '';
+    };
+
+    function dataUrlToBytes(dataUrl) {
+      const bin = atob(dataUrl.split(',')[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+
+    // Minimal zero-dependency STORE ZIP builder
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+    function buildZip(entries) {
+      const enc = new TextEncoder(), parts = [], centrals = [];
+      let offset = 0;
+      for (const { name, data } of entries) {
+        const nb = enc.encode(name), crc = crc32(data);
+        const lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nb.length, true); lh.set(nb, 30);
+        parts.push(lh, data);
+
+        const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); ch.set(nb, 46);
+        centrals.push(ch);
+        offset += lh.length + data.length;
+      }
+      const cdSize = centrals.reduce((s, a) => s + a.length, 0);
+      const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+      return new Blob([...parts, ...centrals, eocd], { type: 'application/zip' });
+    }
+
+    convertBtn.onclick = async () => {
+      if (!srcBytes) return;
+      convertBtn.disabled = true;
+      renderedFiles = [];
+      imgGrid.innerHTML = '';
+      const pdf = await pdfjsLib.getDocument({ data: srcBytes.slice() }).promise;
+      const mime = fmt === 'png' ? 'image/png' : 'image/jpeg';
+      const ext = fmt === 'png' ? 'png' : 'jpg';
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        statusEl.textContent = `Rendering page ${i} of ${pdf.numPages}...`;
+        const page = await pdf.getPage(i);
+        const vp = page.getViewport({ scale });
+        const c = document.createElement('canvas');
+        c.width = vp.width; c.height = vp.height;
+        const ctx = c.getContext('2d');
+        if (fmt === 'jpg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+        const dataUrl = c.toDataURL(mime, 0.92);
+        const filename = `${baseName}-page-${i}.${ext}`;
+        renderedFiles.push({ name: filename, data: dataUrlToBytes(dataUrl) });
+
+        const card = document.createElement('div');
+        card.className = 'img-card';
+        card.innerHTML = `<img src="${dataUrl}" alt="Page ${i}" /><a class="pill" href="${dataUrl}" download="${filename}">⬇ Page ${i} ${ext.toUpperCase()}</a>`;
+        imgGrid.appendChild(card);
+      }
+
+      document.getElementById('outCount').textContent = `${renderedFiles.length} ${ext.toUpperCase()} ready`;
+      outputBar.classList.remove('hidden');
+      statusEl.textContent = `Done! Rendered ${renderedFiles.length} page${renderedFiles.length > 1 ? 's' : ''}.`;
+      convertBtn.disabled = false;
+    };
+
+    document.getElementById('zipBtn').onclick = () => {
+      if (!renderedFiles.length) return;
+      const blob = buildZip(renderedFiles);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `${baseName}-${fmt}-images.zip`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+  </script>
+</body>
+</html>
