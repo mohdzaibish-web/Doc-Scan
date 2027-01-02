@@ -4,471 +4,246 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0d1117" id="metaThemeColor" />
-  <meta name="description" content="Doc-Scan Studio is a fast, private, browser-based PDF studio. Merge, split, convert, organize, sign, number, and watermark PDF documents 100% locally on your device." />
-  <title>Doc-Scan Studio — Fast, Private PDF Tools</title>
+  <title>Merge PDF — Doc-Scan Studio</title>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #0d1117; --surface: #131922; --surface-2: #1c2431; --border: #253041;
       --text: #f0f6fc; --muted: #94a3b8;
-      --accent: #2563eb; --accent-hover: #1d4ed8;
-      --blue-soft: rgba(37, 99, 235, 0.18); --blue-text: #60a5fa;
-      --red: #b91c1c; --red-soft: rgba(239, 68, 68, 0.16); --red-text: #f87171;
-      --orange: #c2410c; --orange-soft: rgba(234, 88, 12, 0.16); --orange-text: #fb923c;
-      --green: #4ade80; --green-bg: rgba(34, 197, 94, 0.14);
-      --teal: #10b981; --teal-dark: #0f766e; --teal-soft: rgba(20, 184, 166, 0.16); --teal-text: #2dd4bf;
-      --rose-soft: rgba(244, 63, 94, 0.16); --rose-text: #fb7185;
-      --indigo-soft: rgba(99, 102, 241, 0.18); --indigo-text: #818cf8;
-      --sky-soft: rgba(14, 165, 233, 0.16); --sky-text: #38bdf8;
-      --link: #60a5fa; --faq-open: #f87171; --danger: #ef4444; --card-shadow: none;
+      --red: #dc2626; --red-hover: #b91c1c; --red-soft: rgba(239, 68, 68, 0.16); --red-text: #f87171;
+      --green: #4ade80; --green-bg: rgba(34, 197, 94, 0.14); --save-btn: #15803d;
     }
     [data-theme="light"] {
       --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --border: #e2e8f0;
       --text: #0f172a; --muted: #475569;
-      --accent: #2563eb; --accent-hover: #1d4ed8;
-      --blue-soft: rgba(37, 99, 235, 0.12); --blue-text: #2563eb;
-      --red: #dc2626; --red-soft: rgba(220, 38, 38, 0.1); --red-text: #dc2626;
-      --orange: #ea580c; --orange-soft: rgba(234, 88, 12, 0.12); --orange-text: #c2410c;
-      --green: #15803d; --green-bg: rgba(22, 163, 74, 0.1);
-      --teal: #059669; --teal-dark: #0f766e; --teal-soft: rgba(13, 148, 136, 0.12); --teal-text: #0f766e;
-      --rose-soft: rgba(190, 24, 93, 0.12); --rose-text: #be185d;
-      --indigo-soft: rgba(67, 56, 202, 0.12); --indigo-text: #4338ca;
-      --sky-soft: rgba(2, 132, 199, 0.12); --sky-text: #0284c7;
-      --link: #2563eb; --faq-open: #dc2626; --danger: #dc2626; --card-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --red: #dc2626; --red-hover: #b91c1c; --red-soft: rgba(220, 38, 38, 0.12); --red-text: #dc2626;
+      --green: #15803d; --green-bg: rgba(22, 163, 74, 0.1); --save-btn: #15803d;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; line-height: 1.5; transition: background 0.2s, color 0.2s; }
-
-    /* Header */
-    header { position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; }
-    .header-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 17px; cursor: pointer; }
-    .brand-mark { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; display: grid; place-items: center; font-size: 16px; }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .privacy-badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: var(--green); background: var(--green-bg); border: 1px solid rgba(74, 222, 128, 0.3); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 104px; }
+    header { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; }
+    .hdr { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 17px; }
+    .brand-badge { width: 32px; height: 32px; border-radius: 9px; background: #dc2626; color: #fff; display: grid; place-items: center; }
+    .priv { font-size: 12px; font-weight: 600; color: var(--green); background: var(--green-bg); border: 1px solid rgba(74,222,128,0.3); padding: 5px 10px; border-radius: 999px; }
     .theme-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-
-    /* Main Layout */
-    main { width: 100%; max-width: 720px; margin: 0 auto; padding: 20px 16px 36px; flex: 1; }
+    main { max-width: 680px; margin: 0 auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 16px; }
     .hidden { display: none !important; }
-
-    /* Hero */
-    .hero { text-align: center; padding: 6px 0 22px; }
-    .hero h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
-    .hero p { font-size: 13.5px; color: var(--muted); max-width: 460px; margin: 0 auto; }
-
-    /* 2-Column Tool Grid */
-    .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .tool-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; text-align: left; cursor: pointer; box-shadow: var(--card-shadow); display: flex; flex-direction: column; gap: 12px; transition: transform 0.15s, border-color 0.15s; }
-    .tool-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .tool-card-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-    .tool-card-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; }
-    .tool-chev { color: var(--muted); font-size: 18px; font-weight: 600; }
-    .tool-card h3 { font-size: 15.5px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
-    .tool-card p { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
-
-    /* 3-Column Trust Strip */
-    .trust-strip { margin-top: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px 10px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 8px; box-shadow: var(--card-shadow); }
-    .trust-item { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
-    .trust-item span:first-child { font-size: 18px; color: var(--text); }
-
-    /* Tool Workspace View */
-    .workspace-shell { max-width: 660px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-    .tool-header { display: flex; align-items: flex-start; gap: 12px; }
-    .back-btn { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 18px; cursor: pointer; flex-shrink: 0; }
-    .ws-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--blue-soft); color: var(--blue-text); display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
-    .tool-header h2 { font-size: 20px; font-weight: 700; }
-    .tool-header p { font-size: 13px; color: var(--muted); }
-
-    /* Upload Box */
-    .upload-box { background: var(--surface); border: 2px dashed var(--border); border-radius: 20px; padding: 36px 20px; text-align: center; box-shadow: var(--card-shadow); display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .upload-icon { width: 54px; height: 54px; border-radius: 16px; background: var(--blue-soft); color: var(--blue-text); display: grid; place-items: center; font-size: 24px; }
-    .choose-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; padding: 13px 28px; border-radius: 999px; border: none; cursor: pointer; }
-    .choose-btn:hover { background: var(--accent-hover); }
-    .local-note { font-size: 12px; color: var(--green); }
+    .tool-top { display: flex; align-items: center; gap: 12px; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 18px; cursor: pointer; text-decoration: none; display: grid; place-items: center; flex-shrink: 0; }
+    .tool-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--red-soft); color: var(--red-text); display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+    .tool-top h1 { font-size: 20px; font-weight: 800; }
+    .tool-top p { font-size: 13px; color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .upload { border: 2px dashed rgba(239,68,68,0.5); border-radius: 20px; padding: 40px 20px; text-align: center; background: var(--surface); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .upload-icon { width: 58px; height: 58px; border-radius: 16px; background: var(--red-soft); color: var(--red-text); display: grid; place-items: center; font-size: 24px; }
+    .btn-red { background: var(--red); color: #fff; border: none; border-radius: 999px; padding: 13px 26px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn-red:hover:not(:disabled) { background: var(--red-hover); }
+    .btn-red:disabled { opacity: 0.45; cursor: not-allowed; }
+    .file-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 700; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; }
+    .pill.red { background: var(--red-soft); border-color: rgba(239,68,68,0.4); color: var(--red-text); }
     input[type="file"] { display: none; }
-
-    /* Tool-Specific Accent Themes */
-    .theme-img2pdf .ws-icon { background: var(--orange-soft); color: var(--orange-text); }
-    .theme-img2pdf .upload-box { border-color: rgba(234, 88, 12, 0.55); background: linear-gradient(180deg, rgba(194, 65, 12, 0.08), var(--surface)); }
-    .theme-img2pdf .upload-icon { background: var(--orange-soft); color: var(--orange-text); }
-    .theme-img2pdf .choose-btn, .theme-img2pdf .action-btn { background: var(--orange); }
-
-    .theme-organize .ws-icon { background: var(--green-bg); color: var(--green); }
-    .theme-organize .action-btn { background: var(--teal-dark); }
-
-    /* Controls Panel */
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--card-shadow); }
-    .sub-card { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    input[type="text"] { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
     .file-list { display: flex; flex-direction: column; gap: 10px; }
-    .file-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
-    .file-row[draggable="true"] { cursor: grab; }
-    .file-thumb-wrap { position: relative; flex-shrink: 0; }
-    .file-thumb { width: 44px; height: 52px; object-fit: cover; border-radius: 6px; background: #fff; border: 1px solid var(--border); display: block; transition: transform 0.2s; }
-    .thumb-badge { position: absolute; left: 3px; bottom: 3px; background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; }
+    .file-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; font-size: 13px; cursor: grab; }
+    .file-thumb { width: 42px; height: 52px; object-fit: contain; border-radius: 6px; background: #fff; border: 1px solid var(--border); flex-shrink: 0; }
     .file-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-    .file-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-    .file-size { font-size: 11.5px; color: var(--muted); }
-    .mini-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .mini-btn.danger { color: var(--danger); }
-
-    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pill-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .pill-btn.amber { background: rgba(234, 88, 12, 0.16); border-color: rgba(251, 146, 60, 0.35); color: var(--orange-text); }
-    .pill-btn.emerald { background: var(--green-bg); border-color: rgba(74, 222, 128, 0.35); color: var(--green); }
-
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--muted); }
-    .text-input, select { width: 100%; padding: 11px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 14px; }
-    input[type="range"] { width: 100%; accent-color: var(--teal); }
-
-    .seg-group { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 4px; gap: 4px; }
-    .seg-btn { flex: 1; border: none; background: transparent; color: var(--muted); padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
-
-    .color-row { display: flex; gap: 10px; align-items: center; }
-    .color-dot { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
-    .color-dot.active { border-color: var(--teal); transform: scale(1.1); }
-
-    .action-btn { width: 100%; padding: 15px; border-radius: 999px; border: none; background: var(--teal-dark); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.15s; }
-    .action-btn:hover:not(:disabled) { opacity: 0.92; }
-    .action-btn:disabled { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); cursor: not-allowed; }
-    .status { text-align: center; font-size: 13px; color: var(--accent); min-height: 20px; font-weight: 500; }
-
-    /* Organize & Rotate 2-Column Editor Grid */
-    .org-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .org-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .org-card.deleted { opacity: 0.45; border-style: dashed; }
-    .org-preview { background: var(--bg); border-radius: 10px; padding: 8px; display: flex; align-items: center; justify-content: center; height: 165px; overflow: hidden; }
-    .org-preview img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; border-radius: 4px; transition: transform 0.2s; }
-    .org-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); font-weight: 600; }
-    .org-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .org-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-
-    /* Signature Pad & Live Page Preview */
-    .sig-pad-wrap { position: relative; border: 2px dashed var(--border); border-radius: 14px; background: var(--surface-2); overflow: hidden; }
-    #sigCanvas { width: 100%; height: 180px; display: block; touch-action: none; cursor: crosshair; }
-    .sig-guide { position: absolute; left: 16px; right: 16px; bottom: 34px; border-bottom: 1px dashed var(--muted); pointer-events: none; text-align: center; }
-    .sig-guide span { position: relative; top: 20px; font-size: 11.5px; color: var(--muted); }
-    .preview-stage { position: relative; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px; display: flex; justify-content: center; }
-    #signPreviewCanvas { max-width: 100%; height: auto; border-radius: 6px; background: #fff; cursor: grab; touch-action: none; }
-
-    /* Info / FAQ Cards */
-    .faq-section { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 22px 18px; box-shadow: var(--card-shadow); }
-    .faq-section h2 { font-size: 18px; font-weight: 800; margin-bottom: 10px; }
-    .faq-intro { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; line-height: 1.6; }
-    .faq-intro strong { color: var(--text); }
-    .faq-list { display: flex; flex-direction: column; gap: 10px; }
+    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+    .file-sub { font-size: 11.5px; color: var(--muted); }
+    .mini-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .mini-btn.danger { color: var(--red-text); }
+    .sticky-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: rgba(13,17,23,0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 12px 16px; }
+    [data-theme="light"] .sticky-bar { background: rgba(255,255,255,0.94); }
+    .sticky-inner { max-width: 680px; margin: 0 auto; }
+    .sticky-bar .btn-red { width: 100%; padding: 15px; }
+    .result { text-align: center; align-items: center; padding: 24px 18px; }
+    .ok-circle { width: 64px; height: 64px; border-radius: 50%; background: var(--green-bg); border: 2px solid var(--green); color: var(--green); display: grid; place-items: center; font-size: 30px; font-weight: 800; }
+    .result-thumb { width: 180px; max-height: 150px; object-fit: contain; background: #fff; border-radius: 10px; border: 1px solid var(--border); padding: 4px; }
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; }
+    .btn-save { width: 100%; background: var(--save-btn); color: #fff; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .result-row { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-sec { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 14px; padding: 12px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .info-card h2, .info-card h3 { font-size: 17px; font-weight: 800; }
+    .info-card p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .step { display: flex; gap: 12px; align-items: flex-start; }
+    .step-n { width: 26px; height: 26px; border-radius: 50%; background: var(--red-soft); color: var(--red-text); font-size: 12.5px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0; margin-top: 2px; }
+    .why { display: flex; gap: 10px; font-size: 13.5px; color: var(--muted); }
     .faq-item { border: 1px solid var(--border); border-radius: 14px; background: var(--bg); overflow: hidden; }
-    .faq-q { width: 100%; background: transparent; border: none; color: var(--text); padding: 14px 16px; font-size: 13.5px; font-weight: 700; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .faq-item.open .faq-q { color: var(--faq-open); }
-    .faq-a { display: none; padding: 0 16px 14px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .faq-q { width: 100%; background: transparent; border: none; color: var(--text); padding: 14px 16px; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
+    .faq-item.open .faq-q { color: var(--red-text); }
+    .faq-a { display: none; padding: 0 16px 14px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
     .faq-item.open .faq-a { display: block; }
-
-    /* Legal Pages */
-    .legal-card { max-width: 720px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px 20px; box-shadow: var(--card-shadow); line-height: 1.65; }
-    .legal-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-    .date-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
-    .legal-back { background: none; border: none; color: var(--link); font-size: 13.5px; font-weight: 600; cursor: pointer; }
-    .legal-card h1 { font-size: 24px; font-weight: 800; margin-bottom: 10px; }
-    .legal-intro { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
-    .legal-card hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
-    .legal-card h2 { font-size: 16px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
-    .legal-card p, .legal-card li { font-size: 13.5px; color: var(--muted); margin-bottom: 8px; }
-    .legal-card strong { color: var(--text); }
-    .legal-card a { color: var(--link); text-decoration: none; font-weight: 600; }
-    .legal-card ul { padding-left: 20px; }
-
-    /* Footer */
-    footer { border-top: 1px solid var(--border); padding: 26px 16px 34px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
-    .footer-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--green); background: var(--green-bg); border: 1px solid rgba(74, 222, 128, 0.35); }
-    .footer-links { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 13px; }
-    .footer-links button { background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; }
-    .footer-links button:hover { color: var(--text); text-decoration: underline; }
-    .footer-copy { font-size: 12px; color: var(--muted); }
-
-    /* Modal */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; max-width: 460px; width: 100%; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
-    .modal-card h3 { font-size: 18px; font-weight: 700; }
-    .modal-card p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .more-list { display: flex; flex-direction: column; gap: 10px; }
+    .more-link { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); text-decoration: none; color: var(--text); transition: border-color 0.15s; }
+    .more-link:hover { border-color: var(--red); }
+    .more-ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
+    .more-link strong { display: block; font-size: 14.5px; }
+    .more-link span { font-size: 12.5px; color: var(--muted); }
+    .site-footer { border-top: 1px solid var(--border); margin-top: 24px; padding: 24px 16px 32px; display: flex; justify-content: center; }
+    .footer-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--green); background: var(--green-bg); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .status { font-size: 13px; color: var(--red-text); text-align: center; min-height: 18px; font-weight: 600; }
   </style>
 </head>
 <body>
-
   <header>
-    <div class="header-inner">
-      <div class="brand" id="brandHome">
-        <div class="brand-mark">📄</div>
-        <span>Doc-Scan Studio</span>
-      </div>
-      <div class="header-actions">
-        <div class="privacy-badge">🛡️ 100% Private</div>
+    <div class="hdr">
+      <a class="brand" href="./"><span class="brand-badge">📄</span><span>Doc-Scan Studio</span></a>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="priv">🛡️ 100% Private</span>
         <button type="button" class="theme-btn" id="themeBtn">☀️ Light</button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- HOME VIEW -->
-    <section id="homeView">
-      <div class="hero">
-        <h1>Fast, Private PDF Tools in Your Pocket</h1>
-        <p>8 everyday PDF tools running 100% on your device — no uploads, no accounts, no waiting.</p>
+    <div class="tool-top">
+      <a class="icon-btn" href="./" title="Back">←</a>
+      <div class="tool-icon">🧩</div>
+      <div>
+        <h1>Merge PDF</h1>
+        <p>Add PDFs, reorder by dragging or arrows, and combine into one.</p>
       </div>
+    </div>
 
-      <div class="tools-grid" id="toolsGrid"></div>
+    <div class="upload" id="uploadBox">
+      <div class="upload-icon">⬆️</div>
+      <h2 style="font-size:19px; font-weight:800;">Select PDF files to merge</h2>
+      <p style="font-size:13.5px; color:var(--muted);">Choose 2 or more PDFs from your phone or computer.</p>
+      <label for="pdfFiles" class="btn-red">+ Choose PDF Files</label>
+      <input type="file" id="pdfFiles" accept="application/pdf" multiple />
+      <p style="font-size:12px; color:var(--green);">🛡️ Processed 100% locally on your device</p>
+    </div>
 
-      <div class="trust-strip">
-        <div class="trust-item"><span>🔒</span><span>Zero Uploads</span></div>
-        <div class="trust-item"><span>⚡</span><span>Instant Speed</span></div>
-        <div class="trust-item"><span>📶</span><span>Works Offline</span></div>
-      </div>
-
-      <!-- HOW IT WORKS & FAQ -->
-      <section class="faq-section">
-        <h2>How Doc-Scan Studio Works &amp; FAQ</h2>
-        <p class="faq-intro">
-          Unlike traditional PDF websites that send your documents to remote servers, Doc-Scan Studio processes everything right inside your browser using <strong>pdf-lib</strong> and <strong>PDF.js</strong>. That means instant results, complete privacy, and reliable offline support in your pocket.
-        </p>
-        <div class="faq-list">
-          <div class="faq-item open">
-            <button type="button" class="faq-q"><span>Are my PDF files uploaded to any server?</span><span>⌄</span></button>
-            <div class="faq-a">No. Every tool runs 100% inside your own browser using pdf-lib and PDF.js. Your PDFs, photos, and signatures never leave your device and are cleared from memory as soon as you close or refresh the tab.</div>
-          </div>
-          <div class="faq-item">
-            <button type="button" class="faq-q"><span>Does Doc-Scan Studio work offline?</span><span>⌄</span></button>
-            <div class="faq-a">Yes. After your first visit, Doc-Scan Studio runs directly on your phone or computer so you can merge, split, convert, sign, number, and watermark PDFs without uploading anything.</div>
-          </div>
-          <div class="faq-item">
-            <button type="button" class="faq-q"><span>Is Doc-Scan Studio free to use?</span><span>⌄</span></button>
-            <div class="faq-a">Yes — all 8 tools are free for both personal and professional use with no accounts or sign-ups required.</div>
-          </div>
-          <div class="faq-item">
-            <button type="button" class="faq-q"><span>Is there a file size or page limit?</span><span>⌄</span></button>
-            <div class="faq-a">Doc-Scan Studio has no server upload limits because nothing is uploaded. Very large PDFs depend only on your device's available memory and speed.</div>
-          </div>
-          <div class="faq-item">
-            <button type="button" class="faq-q"><span>Can I install Doc-Scan Studio on my phone like an app?</span><span>⌄</span></button>
-            <div class="faq-a">Yes! On Android Chrome tap "Install" or "Add to Home Screen." On iPhone Safari, tap Share and choose "Add to Home Screen."</div>
-          </div>
-        </div>
-      </section>
-    </section>
-
-    <!-- WORKSPACE VIEW -->
-    <section id="workspaceView" class="workspace-shell hidden">
-      <div class="tool-header">
-        <button class="back-btn" id="backBtn" title="Back to all tools">←</button>
-        <div class="ws-icon" id="wsIcon">📄</div>
-        <div>
-          <h2 id="wsTitle">Tool Name</h2>
-          <p id="wsDesc">Tool description</p>
+    <div id="editorView" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card file-bar">
+        <span id="fileCountMeta" style="font-weight:700; font-size:13.5px;"></span>
+        <div style="display:flex; gap:8px;">
+          <label for="pdfFiles" class="pill red">+ Add More PDFs</label>
+          <button type="button" class="pill" id="clearAllBtn">Clear</button>
         </div>
       </div>
 
-      <div class="upload-box" id="uploadBox">
-        <div class="upload-icon">⬆️</div>
-        <h3 id="uploadTitle">Select your file</h3>
-        <p id="uploadHint" style="font-size:13px; color:var(--muted);">Choose a file from your phone or computer.</p>
-        <label for="fileInput" class="choose-btn" id="chooseBtnLabel">+ Choose File</label>
-        <input type="file" id="fileInput" />
-        <div class="local-note">🛡️ Processed 100% locally on your device</div>
-      </div>
+      <div class="file-list" id="mergeList"></div>
 
-      <div id="toolPanel" class="panel hidden"></div>
-      <div id="statusMsg" class="status"></div>
-      <div id="toolExtraInfo"></div>
-    </section>
+      <div class="card">
+        <label style="font-size:13px; font-weight:700; color:var(--muted);">Output filename</label>
+        <input type="text" id="outName" value="Doc-Scan-merged.pdf" />
+      </div>
+    </div>
 
-    <!-- PRIVACY POLICY VIEW -->
-    <section id="privacyView" class="legal-card hidden">
-      <div class="legal-top">
-        <div class="date-pill">🔒 Last updated: January 1, 2027</div>
-        <button type="button" class="legal-back" data-gohome>← Back to Tools</button>
+    <div class="card result hidden" id="resultView">
+      <div class="ok-circle">✓</div>
+      <h2 style="font-size:22px;">Your PDF is ready!</h2>
+      <p id="resName" style="font-size:13.5px; color:var(--muted);"></p>
+      <img id="resThumb" class="result-thumb hidden" alt="Merged preview" />
+      <div class="stats">
+        <span class="stat" id="resPages"></span>
+        <span class="stat" id="resSize"></span>
+        <span class="stat" id="resTime"></span>
       </div>
-      <h1>Privacy Policy</h1>
-      <p class="legal-intro">Your privacy is at the core of Doc-Scan Studio. All PDF and image processing happens <strong>100% locally on your device</strong> inside your web browser. Your files are never uploaded to, viewed by, transmitted to, or stored on any server.</p>
-      <hr />
-      <div>
-        <h2>1. Zero Server Uploads — Local Processing Only</h2>
-        <p>When you use any Doc-Scan Studio tool, your documents and photos remain strictly inside your browser's local memory. Once you close or refresh the tab, those files are immediately cleared from memory.</p>
-        <ul>
-          <li>We do <strong>not</strong> upload, transmit, inspect, copy, or store your PDFs, images, or drawn signatures on any remote server.</li>
-          <li>We do <strong>not</strong> require user accounts, passwords, or personal document submissions.</li>
-        </ul>
+      <button type="button" class="btn-save" id="downloadBtn">⬇ Download PDF</button>
+      <div class="result-row">
+        <button type="button" class="btn-sec" id="shareBtn">Share</button>
+        <button type="button" class="btn-sec" id="againBtn">↻ Merge more</button>
       </div>
-      <hr />
-      <div>
-        <h2>2. Google AdSense &amp; Advertising Cookies</h2>
-        <p>To keep Doc-Scan Studio free for everyone, we may display advertisements provided by <strong>Google AdSense</strong> and other third-party advertising partners. Advertising partners do <strong>not</strong> have access to the contents of your PDFs, photos, or signatures.</p>
-      </div>
-    </section>
+      <p style="font-size:12px; color:var(--green);">🛡️ Created locally — never uploaded to any server</p>
+    </div>
 
-    <!-- TERMS OF SERVICE VIEW -->
-    <section id="termsView" class="legal-card hidden">
-      <div class="legal-top">
-        <div class="date-pill">📄 Last updated: January 1, 2027</div>
-        <button type="button" class="legal-back" data-gohome>← Back to Tools</button>
+    <div class="status" id="status"></div>
+
+    <div class="info-card">
+      <h2>Merge PDF Files Online Free — Combine PDFs in Browser</h2>
+      <p>Combine contracts, receipts, lecture notes, or scanned packets into a single organized PDF right inside your browser. With Doc-Scan Studio, merging happens entirely on your device so private records stay yours.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>How to Use Merge PDF</h3>
+      <div class="step"><div class="step-n">1</div><div><strong>Select two or more PDFs</strong><p>Tap Choose PDF Files to load documents from your phone or computer into the workspace.</p></div></div>
+      <div class="step"><div class="step-n">2</div><div><strong>Reorder with drag or arrows</strong><p>Check each first-page thumbnail, then drag handles or tap the up and down arrows to set the exact order.</p></div></div>
+      <div class="step"><div class="step-n">3</div><div><strong>Merge and download instantly</strong><p>Pick a custom filename, tap Merge PDFs, and save your combined PDF in seconds with one tap.</p></div></div>
+    </div>
+
+    <div class="info-card">
+      <h3>Why Use Doc-Scan Studio?</h3>
+      <div class="why"><span>🛡️</span><span>100% local browser processing—your PDFs are never uploaded to any remote server.</span></div>
+      <div class="why"><span>🛡️</span><span>No file count caps, watermarks, or forced account sign-ups.</span></div>
+      <div class="why"><span>🛡️</span><span>Pages are copied directly without re-rasterizing, keeping text sharp and searchable.</span></div>
+    </div>
+
+    <div class="info-card">
+      <h3>Merge PDF FAQ</h3>
+      <div class="faq-item open">
+        <button type="button" class="faq-q"><span>Can I merge PDF files on my phone without uploading them?</span><span>⌄</span></button>
+        <div class="faq-a">Yes. Doc-Scan Studio combines documents locally inside your mobile browser memory using pdf-lib, so sensitive files never travel over the internet.</div>
       </div>
-      <h1>Terms of Service</h1>
-      <p class="legal-intro">Welcome to Doc-Scan Studio. By accessing or using our website, you agree to these Terms of Service.</p>
-      <hr />
-      <div>
-        <h2>1. Use of Doc-Scan Studio Tools</h2>
-        <p>Doc-Scan Studio provides free, client-side PDF utility tools for both <strong>personal and professional use</strong>. You remain the sole owner and custodian of all documents and images you open or create.</p>
+      <div class="faq-item">
+        <button type="button" class="faq-q"><span>Does merging reduce the quality of text or images?</span><span>⌄</span></button>
+        <div class="faq-a">No. Pages are copied directly from each original PDF without re-rasterizing, keeping text sharp, searchable, and identical in quality.</div>
       </div>
-      <hr />
-      <div>
-        <h2>2. Provided “As-Is” Without Warranties</h2>
-        <p>All Doc-Scan Studio tools are provided on an <strong>“as-is”</strong> basis. Please keep backup copies of important original documents before editing them.</p>
+      <div class="faq-item">
+        <button type="button" class="faq-q"><span>How do I change the order of PDFs before merging?</span><span>⌄</span></button>
+        <div class="faq-a">Use the drag handle on desktop or the up and down arrow buttons beside each file on mobile to arrange documents in any sequence.</div>
       </div>
-    </section>
+    </div>
+
+    <div class="info-card">
+      <h3>More Free PDF Tools</h3>
+      <div class="more-list">
+        <a class="more-link" href="./split.html"><div class="more-ico" style="background:rgba(37,99,235,0.18); color:#60a5fa;">✂️</div><div><strong>Split PDF</strong><span>Extract pages by tap or range</span></div></a>
+        <a class="more-link" href="./"><div class="more-ico" style="background:rgba(234,88,12,0.16); color:#fb923c;">📷</div><div><strong>Image to PDF</strong><span>Turn JPG &amp; PNG photos into PDF</span></div></a>
+        <a class="more-link" href="./"><div class="more-ico" style="background:rgba(34,197,94,0.16); color:#4ade80;">🔄</div><div><strong>Organize PDF</strong><span>Reorder, rotate &amp; delete pages</span></div></a>
+        <a class="more-link" href="./"><div class="more-ico" style="background:rgba(34,197,94,0.16); color:#4ade80;">↻</div><div><strong>Rotate PDF</strong><span>Rotate pages 90° &amp; 180°</span></div></a>
+        <a class="more-link" href="./"><div class="more-ico" style="background:rgba(20,184,166,0.16); color:#2dd4bf;">✍️</div><div><strong>Sign PDF</strong><span>Draw or type your signature</span></div></a>
+        <a class="more-link" href="./page-numbers.html"><div class="more-ico" style="background:rgba(99,102,241,0.18); color:#818cf8;">🔢</div><div><strong>Page Numbers</strong><span>Add clean page numbering</span></div></a>
+        <a class="more-link" href="./watermark.html"><div class="more-ico" style="background:rgba(14,165,233,0.16); color:#38bdf8;">💧</div><div><strong>Add Watermark</strong><span>Stamp text across every page</span></div></a>
+        <a class="more-link" href="./pdf-to-image.html"><div class="more-ico" style="background:rgba(244,63,94,0.16); color:#fb7185;">🖼️</div><div><strong>PDF to Images</strong><span>Save pages as PNG or JPG</span></div></a>
+      </div>
+    </div>
   </main>
 
-  <footer>
+  <footer class="site-footer">
     <div class="footer-pill">🔒 100% Private — Files Never Leave Your Device</div>
-    <div class="footer-links">
-      <button type="button" id="openPrivacyBtn">Privacy Policy</button>
-      <button type="button" id="openTermsBtn">Terms of Service</button>
-      <button type="button" id="openContactBtn">Contact Us</button>
-    </div>
-    <div class="footer-copy">© 2027 Doc-Scan Studio</div>
   </footer>
 
-  <div id="infoModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3>Contact Us</h3>
-      <p>Have a feature request or found a bug? Reach out via our GitHub repository at <strong>github.com/mohdzaibish-web/Doc-Scan</strong>.</p>
-      <button type="button" class="choose-btn" id="closeModal" style="align-self:flex-end; padding:9px 20px; font-size:13px;">Close</button>
+  <div class="sticky-bar hidden" id="stickyBar">
+    <div class="sticky-inner">
+      <button type="button" class="btn-red" id="mergeBtn" disabled>🧩 Add at least 2 PDFs</button>
     </div>
   </div>
 
   <script>
-    if (typeof pdfjsLib !== 'undefined') {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
     const themeBtn = document.getElementById('themeBtn');
     const metaTheme = document.getElementById('metaThemeColor');
-    function applyTheme(mode) {
-      document.documentElement.setAttribute('data-theme', mode);
-      themeBtn.textContent = mode === 'dark' ? '☀️ Light' : '🌙 Dark';
-      metaTheme.content = mode === 'dark' ? '#0d1117' : '#f8fafc';
-      localStorage.setItem('docscan-theme', mode);
+    function setTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      themeBtn.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+      metaTheme.content = t === 'dark' ? '#0d1117' : '#f8fafc';
+      localStorage.setItem('docscan-theme', t);
     }
-    applyTheme(localStorage.getItem('docscan-theme') || 'dark');
-    themeBtn.onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    setTheme(localStorage.getItem('docscan-theme') || 'dark');
+    themeBtn.onclick = () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
 
-    document.addEventListener('click', (e) => {
-      const q = e.target.closest('.faq-q');
-      if (!q) return;
-      const item = q.parentElement;
-      const list = item.parentElement;
-      const wasOpen = item.classList.contains('open');
-      list.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
-      if (!wasOpen) item.classList.add('open');
+    document.querySelectorAll('.faq-q').forEach(btn => {
+      btn.onclick = () => btn.parentElement.classList.toggle('open');
     });
 
-    const homeView = document.getElementById('homeView');
-    const workspaceView = document.getElementById('workspaceView');
-    const privacyView = document.getElementById('privacyView');
-    const termsView = document.getElementById('termsView');
-    const infoModal = document.getElementById('infoModal');
-    const toolExtraInfo = document.getElementById('toolExtraInfo');
-
-    function showOnly(el) {
-      [homeView, workspaceView, privacyView, termsView].forEach(v => v.classList.add('hidden'));
-      el.classList.remove('hidden');
-      window.scrollTo(0, 0);
-    }
-    document.getElementById('openPrivacyBtn').onclick = () => showOnly(privacyView);
-    document.getElementById('openTermsBtn').onclick = () => showOnly(termsView);
-    document.getElementById('openContactBtn').onclick = () => infoModal.classList.remove('hidden');
-    document.getElementById('closeModal').onclick = () => infoModal.classList.add('hidden');
-    infoModal.addEventListener('click', e => { if (e.target === infoModal) infoModal.classList.add('hidden'); });
-
-    const TOOLS = [
-      { id: 'merge',     icon: '🧩', bg: 'var(--red-soft)',    fg: 'var(--red-text)',    name: 'Merge PDF',     desc: 'Combine multiple PDFs in any order',   accept: 'application/pdf', multiple: true,  btn: '+ Choose PDF Files' },
-      { id: 'split',     icon: '✂️', bg: 'var(--blue-soft)',   fg: 'var(--blue-text)',   name: 'Split PDF',     desc: 'Extract pages by tap or range',        accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
-      { id: 'img2pdf',   icon: '📷', bg: 'var(--orange-soft)', fg: 'var(--orange-text)', name: 'Image to PDF',  desc: 'Turn JPG & PNG photos into PDF',       accept: 'image/*',         multiple: true,  btn: '+ Choose Photos',    uploadTitle: 'Select photos to convert',  uploadHint: 'Choose JPG or PNG images from your gallery or files.' },
-      { id: 'organize',  icon: '🔄', bg: 'var(--green-bg)',    fg: 'var(--green)',       name: 'Organize PDF',  desc: 'Reorder, rotate & delete pages',       accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File',  uploadTitle: 'Select a PDF to organize',  uploadHint: 'Choose a PDF to rotate, reorder, or delete pages.' },
-      { id: 'pdf2img',   icon: '🖼️', bg: 'var(--rose-soft)',   fg: 'var(--rose-text)',   name: 'PDF to Images', desc: 'Save pages as PNG or JPG',             accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
-      { id: 'sign',      icon: '✍️', bg: 'var(--teal-soft)',   fg: 'var(--teal-text)',   name: 'Sign PDF',      desc: 'Draw or type your signature',          accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
-      { id: 'numbers',   icon: '🔢', bg: 'var(--indigo-soft)', fg: 'var(--indigo-text)', name: 'Page Numbers',  desc: 'Add clean page numbering',             accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
-      { id: 'watermark', icon: '💧', bg: 'var(--sky-soft)',    fg: 'var(--sky-text)',    name: 'Add Watermark', desc: 'Stamp text across every page',         accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' }
-    ];
-
-    const toolsGrid = document.getElementById('toolsGrid');
-    const wsIcon = document.getElementById('wsIcon');
-    const wsTitle = document.getElementById('wsTitle');
-    const wsDesc = document.getElementById('wsDesc');
+    const pdfFiles = document.getElementById('pdfFiles');
     const uploadBox = document.getElementById('uploadBox');
-    const uploadTitle = document.getElementById('uploadTitle');
-    const uploadHint = document.getElementById('uploadHint');
-    const chooseBtnLabel = document.getElementById('chooseBtnLabel');
-    const fileInput = document.getElementById('fileInput');
-    const toolPanel = document.getElementById('toolPanel');
-    const statusMsg = document.getElementById('statusMsg');
+    const editorView = document.getElementById('editorView');
+    const resultView = document.getElementById('resultView');
+    const stickyBar = document.getElementById('stickyBar');
+    const mergeList = document.getElementById('mergeList');
+    const outName = document.getElementById('outName');
+    const mergeBtn = document.getElementById('mergeBtn');
+    const statusEl = document.getElementById('status');
 
-    let currentTool = null, imgItems = [], imgOpts = { orient: 'portrait', size: 'a4', margin: 'small' };
-    let currentPdfBytes = null, currentFileName = 'document.pdf', organizePages = [];
-
-    TOOLS.forEach(tool => {
-      const card = document.createElement('button');
-      card.className = 'tool-card';
-      card.innerHTML = `
-        <div class="tool-card-top">
-          <div class="tool-card-icon" style="background:${tool.bg}; color:${tool.fg};">${tool.icon}</div>
-          <span class="tool-chev">›</span>
-        </div>
-        <div><h3>${tool.name}</h3><p>${tool.desc}</p></div>`;
-      card.onclick = () => openTool(tool);
-      toolsGrid.appendChild(card);
-    });
-
-    function goHome() {
-      currentTool = null; imgItems = []; currentPdfBytes = null;
-      fileInput.value = ''; toolPanel.innerHTML = ''; toolExtraInfo.innerHTML = '';
-      toolPanel.classList.add('hidden'); uploadBox.classList.remove('hidden'); statusMsg.textContent = '';
-      workspaceView.classList.remove('theme-img2pdf', 'theme-organize');
-      showOnly(homeView);
-    }
-    document.getElementById('backBtn').onclick = goHome;
-    document.getElementById('brandHome').onclick = goHome;
-    document.querySelectorAll('[data-gohome]').forEach(b => b.onclick = goHome);
-
-    function openTool(tool) {
-      if (tool.id === 'merge')     { window.location.href = './merge.html'; return; }
-      if (tool.id === 'split')     { window.location.href = './split.html'; return; }
-      if (tool.id === 'pdf2img')   { window.location.href = './pdf-to-image.html'; return; }
-      if (tool.id === 'watermark') { window.location.href = './watermark.html'; return; }
-      if (tool.id === 'numbers')   { window.location.href = './page-numbers.html'; return; }
-
-      currentTool = tool; imgItems = []; currentPdfBytes = null;
-      imgOpts = { orient: 'portrait', size: 'a4', margin: 'small' };
-      fileInput.value = ''; fileInput.accept = tool.accept; fileInput.multiple = tool.multiple;
-      wsIcon.textContent = tool.icon; wsTitle.textContent = tool.name; wsDesc.textContent = tool.desc;
-      uploadTitle.textContent = tool.uploadTitle || `Select files for ${tool.name}`;
-      uploadHint.textContent = tool.uploadHint || 'Choose a file from your phone or computer.';
-      chooseBtnLabel.textContent = tool.btn;
-      toolPanel.innerHTML = ''; toolPanel.classList.add('hidden');
-      uploadBox.classList.remove('hidden'); statusMsg.textContent = '';
-      workspaceView.classList.remove('theme-img2pdf', 'theme-organize');
-      if (tool.id === 'img2pdf') workspaceView.classList.add('theme-img2pdf');
-      if (tool.id === 'organize') workspaceView.classList.add('theme-organize');
-      toolExtraInfo.innerHTML = '';
-      showOnly(workspaceView);
-    }
-
-    function downloadBytes(bytes, filename) {
-      const blob = new Blob([bytes], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
+    let items = [], dragSrcIdx = null, lastResult = null;
 
     function formatSize(bytes) {
       if (bytes < 1024) return bytes + ' B';
@@ -476,308 +251,151 @@
       return (bytes / 1048576).toFixed(1) + ' MB';
     }
 
-    fileInput.addEventListener('change', async (e) => {
-      const files = Array.from(e.target.files);
-      if (!files.length || !currentTool) return;
-      statusMsg.textContent = 'Loading...';
+    async function inspectPdf(file) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let pages = 0, thumb = null;
       try {
-        if (currentTool.id === 'img2pdf') {
-          for (const f of files) imgItems.push({ file: f, thumb: URL.createObjectURL(f), rot: 0 });
-          uploadBox.classList.add('hidden'); toolPanel.classList.remove('hidden');
-          renderImg2PdfUI();
-        } else {
-          const file = files[0];
-          currentFileName = file.name;
-          currentPdfBytes = new Uint8Array(await file.arrayBuffer());
-          uploadBox.classList.add('hidden'); toolPanel.classList.remove('hidden');
-          if (currentTool.id === 'organize') await renderOrganizeUI();
-          else if (currentTool.id === 'sign') await renderSignUI();
-        }
-        statusMsg.textContent = '';
-      } catch {
-        statusMsg.textContent = 'Error reading file. Make sure it is a valid, unencrypted PDF or image.';
-      }
-      fileInput.value = '';
-    });
-
-    /* ORGANIZE PDF */
-    async function renderOrganizeUI() {
-      statusMsg.textContent = 'Rendering page previews...';
-      const pdf = await pdfjsLib.getDocument({ data: currentPdfBytes.slice() }).promise;
-      organizePages = [];
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const vp = page.getViewport({ scale: 0.45 });
-        const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+        const pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+        pages = pdf.numPages;
+        const page = await pdf.getPage(1);
+        const vp = page.getViewport({ scale: 0.3 });
+        const c = document.createElement('canvas');
+        c.width = vp.width; c.height = vp.height;
         await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-        organizePages.push({ index: i - 1, origNum: i, rot: 0, deleted: false, thumb: c.toDataURL('image/jpeg', 0.75) });
-      }
-      statusMsg.textContent = ''; drawOrganizeGrid();
+        thumb = c.toDataURL('image/jpeg', 0.75);
+      } catch {}
+      return { file, bytes, pages, thumb };
     }
-    function drawOrganizeGrid() {
-      const keptCount = organizePages.filter(p => !p.deleted).length;
-      const defaultOut = currentFileName.replace(/\.pdf$/i, '') + '-organized.pdf';
-      const prevOut = document.getElementById('orgOutName') ? document.getElementById('orgOutName').value : defaultOut;
-      toolPanel.innerHTML = `
-        <div class="file-row"><span class="file-row-name">${currentFileName} · ${organizePages.length} pages</span><label for="fileInput" class="mini-btn">Change PDF</label></div>
-        <div class="pill-row">
-          <span class="pill-btn emerald">${keptCount} kept</span>
-          <button type="button" class="pill-btn" id="orgRotAll">↻ Rotate All +90°</button>
-          <button type="button" class="pill-btn" id="orgReset">Reset edits</button>
-        </div>
-        <div class="org-grid" id="orgGrid"></div>
-        <div class="sub-card"><div class="field"><label>Output filename</label><input type="text" id="orgOutName" class="text-input" value="${prevOut}" /></div></div>
-        <button class="action-btn" id="doOrgSave" ${keptCount === 0 ? 'disabled' : ''}>💾 Save Updated PDF</button>`;
-      document.getElementById('orgRotAll').onclick = () => { organizePages.forEach(p => { if (!p.deleted) p.rot = (p.rot + 90) % 360; }); drawOrganizeGrid(); };
-      document.getElementById('orgReset').onclick = () => { organizePages.sort((a, b) => a.origNum - b.origNum); organizePages.forEach(p => { p.rot = 0; p.deleted = false; }); drawOrganizeGrid(); };
-      const grid = document.getElementById('orgGrid');
-      organizePages.forEach((p, idx) => {
-        const card = document.createElement('div');
-        card.className = 'org-card' + (p.deleted ? ' deleted' : '');
-        card.innerHTML = `
-          <div class="org-preview"><img src="${p.thumb}" style="transform: rotate(${p.rot}deg);" alt="Page ${p.origNum}" /></div>
-          <div class="org-meta"><span>Page ${p.origNum}</span><span>#${idx + 1}</span></div>
-          <div class="org-btns">
-            <button type="button" class="mini-btn" onclick="orgRot(${idx}, -90)">↺</button>
-            <button type="button" class="mini-btn" onclick="orgRot(${idx}, 90)">↻</button>
-            <button type="button" class="mini-btn" onclick="orgMove(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>&lt;</button>
-            <button type="button" class="mini-btn danger" onclick="orgDel(${idx})">${p.deleted ? '↩' : '🗑️'}</button>
-          </div>
-          <div class="org-nav">
-            <button type="button" class="mini-btn" onclick="orgMove(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>&lt; Prev</button>
-            <button type="button" class="mini-btn" onclick="orgMove(${idx}, 1)" ${idx === organizePages.length - 1 ? 'disabled' : ''}>Next &gt;</button>
-          </div>`;
-        grid.appendChild(card);
-      });
-      document.getElementById('doOrgSave').onclick = async () => {
-        const kept = organizePages.filter(p => !p.deleted);
-        if (!kept.length) return;
-        statusMsg.textContent = 'Building PDF...';
-        const src = await PDFLib.PDFDocument.load(currentPdfBytes);
-        const out = await PDFLib.PDFDocument.create();
-        for (const item of kept) {
-          const [pg] = await out.copyPages(src, [item.index]);
-          pg.setRotation(PDFLib.degrees(((pg.getRotation().angle || 0) + item.rot) % 360));
-          out.addPage(pg);
-        }
-        downloadBytes(await out.save(), (document.getElementById('orgOutName').value.trim() || defaultOut).replace(/(\.pdf)?$/i, '.pdf'));
-        statusMsg.textContent = 'Done! Updated PDF downloaded.';
-      };
-    }
-    window.orgRot = (i, delta) => { organizePages[i].rot = (organizePages[i].rot + delta + 360) % 360; drawOrganizeGrid(); };
-    window.orgDel = (i) => { organizePages[i].deleted = !organizePages[i].deleted; drawOrganizeGrid(); };
-    window.orgMove = (i, dir) => { const t = i + dir; if (t < 0 || t >= organizePages.length) return; [organizePages[i], organizePages[t]] = [organizePages[t], organizePages[i]]; drawOrganizeGrid(); };
 
-    /* IMAGE TO PDF */
-    function renderImg2PdfUI() {
-      const prevName = document.getElementById('imgOutName') ? document.getElementById('imgOutName').value : 'Doc-Scan-images.pdf';
-      toolPanel.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span class="pill-btn">${imgItems.length} Image${imgItems.length > 1 ? 's' : ''}</span>
-          <div class="pill-row">
-            <label for="fileInput" class="pill-btn amber">+ Add Photos</label>
-            <button type="button" class="pill-btn" id="imgClearAll">Clear all</button>
-          </div>
-        </div>
-        <div class="sub-card">
-          <div class="field"><label>Orientation</label><div class="seg-group">
-            <button type="button" class="seg-btn ${imgOpts.orient === 'portrait' ? 'active' : ''}" data-iorient="portrait">▯ Portrait</button>
-            <button type="button" class="seg-btn ${imgOpts.orient === 'landscape' ? 'active' : ''}" data-iorient="landscape">▭ Landscape</button>
-          </div></div>
-          <div class="field"><label>Page size</label><div class="seg-group">
-            <button type="button" class="seg-btn ${imgOpts.size === 'a4' ? 'active' : ''}" data-isize="a4">A4</button>
-            <button type="button" class="seg-btn ${imgOpts.size === 'letter' ? 'active' : ''}" data-isize="letter">Letter</button>
-            <button type="button" class="seg-btn ${imgOpts.size === 'fit' ? 'active' : ''}" data-isize="fit">Fit</button>
-          </div></div>
-          <div class="field"><label>Margins</label><div class="seg-group">
-            <button type="button" class="seg-btn ${imgOpts.margin === 'none' ? 'active' : ''}" data-imargin="none">None</button>
-            <button type="button" class="seg-btn ${imgOpts.margin === 'small' ? 'active' : ''}" data-imargin="small">Small</button>
-            <button type="button" class="seg-btn ${imgOpts.margin === 'wide' ? 'active' : ''}" data-imargin="wide">Wide</button>
-          </div></div>
-        </div>
-        <div class="file-list" id="imgList"></div>
-        <div class="sub-card"><div class="field"><label>Output filename</label><input type="text" id="imgOutName" class="text-input" value="${prevName}" /></div></div>
-        <button class="action-btn" id="doImg2Pdf">🖼️ Create PDF (${imgItems.length} page${imgItems.length > 1 ? 's' : ''})</button>`;
-      document.getElementById('imgClearAll').onclick = () => { imgItems = []; openTool(currentTool); };
-      toolPanel.querySelectorAll('[data-iorient]').forEach(b => b.onclick = () => { imgOpts.orient = b.dataset.iorient; renderImg2PdfUI(); });
-      toolPanel.querySelectorAll('[data-isize]').forEach(b => b.onclick = () => { imgOpts.size = b.dataset.isize; renderImg2PdfUI(); });
-      toolPanel.querySelectorAll('[data-imargin]').forEach(b => b.onclick = () => { imgOpts.margin = b.dataset.imargin; renderImg2PdfUI(); });
-      const list = document.getElementById('imgList');
-      imgItems.forEach((item, idx) => {
+    function renderList() {
+      const totalPages = items.reduce((sum, x) => sum + x.pages, 0);
+      document.getElementById('fileCountMeta').textContent = `${items.length} PDF${items.length > 1 ? 's' : ''} · ${totalPages} page${totalPages !== 1 ? 's' : ''}`;
+      mergeList.innerHTML = '';
+
+      items.forEach((item, idx) => {
         const row = document.createElement('div');
-        row.className = 'file-row'; row.draggable = true;
+        row.className = 'file-row';
+        row.draggable = true;
         row.innerHTML = `
-          <span style="color:var(--muted); font-size:14px; cursor:grab;">⋮⋮</span>
-          <div class="file-thumb-wrap"><img class="file-thumb" src="${item.thumb}" style="transform: rotate(${item.rot}deg);" /><span class="thumb-badge">${idx + 1}</span></div>
-          <div class="file-info"><span class="file-row-name">${item.file.name}</span><span class="file-size">${formatSize(item.file.size)}</span></div>
-          <button class="mini-btn" onclick="rotImg(${idx})">↻</button>
-          <button class="mini-btn" onclick="moveImg(${idx}, -1)">↑</button>
-          <button class="mini-btn" onclick="moveImg(${idx}, 1)">↓</button>
-          <button class="mini-btn danger" onclick="removeImg(${idx})">🗑️</button>`;
-        list.appendChild(row);
+          <span style="color:var(--muted); font-size:14px;">⋮⋮</span>
+          ${item.thumb ? `<img class="file-thumb" src="${item.thumb}" alt="Page 1" />` : ''}
+          <div class="file-info">
+            <span class="file-name">${idx + 1}. ${item.file.name}</span>
+            <span class="file-sub">${item.pages ? item.pages + ' pages · ' : ''}${formatSize(item.file.size)}</span>
+          </div>
+          <button type="button" class="mini-btn" onclick="moveItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="mini-btn" onclick="moveItem(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" class="mini-btn danger" onclick="removeItem(${idx})">✕</button>`;
+        row.addEventListener('dragstart', () => { dragSrcIdx = idx; });
+        row.addEventListener('dragover', e => e.preventDefault());
+        row.addEventListener('drop', e => {
+          e.preventDefault();
+          if (dragSrcIdx === null || dragSrcIdx === idx) return;
+          const [moved] = items.splice(dragSrcIdx, 1);
+          items.splice(idx, 0, moved);
+          dragSrcIdx = null;
+          renderList();
+        });
+        mergeList.appendChild(row);
       });
-      document.getElementById('doImg2Pdf').onclick = async () => {
-        statusMsg.textContent = 'Creating PDF...';
-        const pdfDoc = await PDFLib.PDFDocument.create();
-        const marginPx = imgOpts.margin === 'none' ? 0 : imgOpts.margin === 'wide' ? 48 : 20;
-        for (const item of imgItems) {
-          const jpgBytes = await imageFileToRotatedJpegBytes(item.file, item.rot);
-          const img = await pdfDoc.embedJpg(jpgBytes);
-          let pageW, pageH;
-          if (imgOpts.size === 'fit') { pageW = img.width + marginPx * 2; pageH = img.height + marginPx * 2; }
-          else {
-            const baseW = imgOpts.size === 'letter' ? 612 : 595.28, baseH = imgOpts.size === 'letter' ? 792 : 841.89;
-            pageW = imgOpts.orient === 'landscape' ? baseH : baseW; pageH = imgOpts.orient === 'landscape' ? baseW : baseH;
-          }
-          const page = pdfDoc.addPage([pageW, pageH]);
-          const scale = Math.min(Math.max(10, pageW - marginPx * 2) / img.width, Math.max(10, pageH - marginPx * 2) / img.height);
-          const drawW = img.width * scale, drawH = img.height * scale;
-          page.drawImage(img, { x: (pageW - drawW) / 2, y: (pageH - drawH) / 2, width: drawW, height: drawH });
-        }
-        downloadBytes(await pdfDoc.save(), (document.getElementById('imgOutName').value.trim() || 'Doc-Scan-images.pdf').replace(/(\.pdf)?$/i, '.pdf'));
-        statusMsg.textContent = 'Done! PDF downloaded.';
-      };
-    }
-    window.rotImg = (idx) => { imgItems[idx].rot = (imgItems[idx].rot + 90) % 360; renderImg2PdfUI(); };
-    window.moveImg = (idx, dir) => { const t = idx + dir; if (t < 0 || t >= imgItems.length) return; [imgItems[idx], imgItems[t]] = [imgItems[t], imgItems[idx]]; renderImg2PdfUI(); };
-    window.removeImg = (idx) => { imgItems.splice(idx, 1); if (!imgItems.length) { openTool(currentTool); return; } renderImg2PdfUI(); };
-    function imageFileToRotatedJpegBytes(file, rotDeg = 0) {
-      return new Promise((resolve, reject) => {
-        const img = new Image(), url = URL.createObjectURL(file);
-        img.onload = () => {
-          const swap = rotDeg % 180 !== 0;
-          const c = document.createElement('canvas'); c.width = swap ? img.naturalHeight : img.naturalWidth; c.height = swap ? img.naturalWidth : img.naturalHeight;
-          const ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
-          ctx.translate(c.width / 2, c.height / 2); ctx.rotate((rotDeg * Math.PI) / 180);
-          ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
-          URL.revokeObjectURL(url); c.toBlob(async blob => resolve(new Uint8Array(await blob.arrayBuffer())), 'image/jpeg', 0.92);
-        };
-        img.onerror = reject; img.src = url;
-      });
+
+      mergeBtn.disabled = items.length < 2;
+      mergeBtn.textContent = items.length < 2
+        ? '🧩 Add at least 2 PDFs'
+        : `🧩 Merge ${items.length} PDFs (${totalPages} pages)`;
     }
 
-    /* SIGN PDF */
-    async function renderSignUI() {
-      const pdfDoc = await PDFLib.PDFDocument.load(currentPdfBytes);
-      const total = pdfDoc.getPageCount();
-      let mode = 'draw', ink = '#1e293b', strokes = [], curStroke = null;
-      let sigX = 0.78, sigY = 0.85, sigSizePct = 22, selectedPage = 1, basePageCanvas = null, isDraggingSig = false;
-      let pageOpts = ''; for (let i = 1; i <= total; i++) pageOpts += `<option value="${i}">Page ${i}</option>`;
-      const defaultOut = currentFileName.replace(/\.pdf$/i, '') + '-signed.pdf';
-
-      toolPanel.innerHTML = `
-        <div class="file-row"><span class="file-row-name">${currentFileName} · ${total} page${total > 1 ? 's' : ''}</span><label for="fileInput" class="mini-btn">Change PDF</label></div>
-        <div class="sub-card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:14px;">1. Create your signature</strong>
-            <div class="color-row">
-              <div class="color-dot active" data-ink="#1e293b" style="background:#1e293b;"></div>
-              <div class="color-dot" data-ink="#1d4ed8" style="background:#1d4ed8;"></div>
-              <div class="color-dot" data-ink="#dc2626" style="background:#dc2626;"></div>
-            </div>
-          </div>
-          <div class="seg-group">
-            <button type="button" class="seg-btn active" id="modeDraw">✏️ Draw</button>
-            <button type="button" class="seg-btn" id="modeType">T Type</button>
-          </div>
-          <div id="drawBox">
-            <div class="sig-pad-wrap"><canvas id="sigCanvas" width="560" height="180"></canvas><div class="sig-guide"><span>Sign above this line</span></div></div>
-            <div style="display:flex; gap:8px; margin-top:10px;"><button type="button" class="mini-btn" id="undoSig">↩ Undo</button><button type="button" class="mini-btn" id="clearSig">🗑️ Clear</button></div>
-          </div>
-          <div id="typeBox" class="hidden"><input type="text" id="typeSigInput" class="text-input" placeholder="Type your full name..." style="font-family: 'Brush Script MT', cursive, serif; font-size:24px;" /></div>
-        </div>
-        <div class="sub-card">
-          <strong style="font-size:14px;">2. Choose page</strong>
-          <select id="signPageSel">${pageOpts}</select>
-          <div class="field"><label>Quick position</label><div class="seg-group">
-            <button type="button" class="seg-btn" data-qpos="left">Left</button>
-            <button type="button" class="seg-btn" data-qpos="center">Center</button>
-            <button type="button" class="seg-btn active" data-qpos="right">Right</button>
-          </div></div>
-          <div class="field"><label><span>Signature size</span><span id="sigSizeVal">22%</span></label><input type="range" id="sigSizeSlider" min="10" max="60" value="22" /></div>
-        </div>
-        <div class="sub-card">
-          <div id="previewLabel" style="text-align:center; font-size:13px; color:var(--muted);">Tap or drag anywhere on Page 1 to move your signature</div>
-          <div class="preview-stage"><canvas id="signPreviewCanvas"></canvas></div>
-        </div>
-        <div class="sub-card"><div class="field"><label>Output filename</label><input type="text" id="signOutName" class="text-input" value="${defaultOut}" /></div></div>
-        <button class="action-btn" id="doSign" disabled>✍️ Create Signature First</button>`;
-
-      const sigCanvas = document.getElementById('sigCanvas'), sCtx = sigCanvas.getContext('2d');
-      const previewCanvas = document.getElementById('signPreviewCanvas'), pCtx = previewCanvas.getContext('2d');
-      const typeInput = document.getElementById('typeSigInput'), doSignBtn = document.getElementById('doSign');
-
-      const hasSignature = () => mode === 'draw' ? strokes.length > 0 : typeInput.value.trim().length > 0;
-      const updateBtnState = () => { const r = hasSignature(); doSignBtn.disabled = !r; doSignBtn.textContent = r ? '✍️ Apply Signature & Save' : '✍️ Create Signature First'; };
-      function redrawSigPad() {
-        sCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-        for (const st of strokes) {
-          if (st.pts.length < 2) continue;
-          sCtx.beginPath(); sCtx.strokeStyle = st.color; sCtx.lineWidth = 4; sCtx.lineCap = 'round'; sCtx.lineJoin = 'round';
-          sCtx.moveTo(st.pts[0].x, st.pts[0].y);
-          for (let i = 1; i < st.pts.length; i++) sCtx.lineTo(st.pts[i].x, st.pts[i].y);
-          sCtx.stroke();
-        }
-        updateBtnState(); drawPreviewOverlay();
+    window.moveItem = (idx, dir) => {
+      const t = idx + dir;
+      if (t < 0 || t >= items.length) return;
+      [items[idx], items[t]] = [items[t], items[idx]];
+      renderList();
+    };
+    window.removeItem = (idx) => {
+      items.splice(idx, 1);
+      if (!items.length) {
+        editorView.classList.add('hidden');
+        stickyBar.classList.add('hidden');
+        uploadBox.classList.remove('hidden');
+        return;
       }
-      function getSignatureCanvas() {
-        if (mode === 'draw') return sigCanvas;
-        const c = document.createElement('canvas'); c.width = 560; c.height = 180;
-        const ctx = c.getContext('2d'); ctx.font = 'italic 64px "Brush Script MT", "Segoe Script", Georgia, serif';
-        ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(typeInput.value.trim(), c.width / 2, c.height / 2);
-        return c;
-      }
-      async function renderPagePreview(pageNum) {
-        if (typeof pdfjsLib === 'undefined') return;
-        const pdf = await pdfjsLib.getDocument({ data: currentPdfBytes.slice() }).promise;
-        const page = await pdf.getPage(pageNum);
-        const vp = page.getViewport({ scale: 1.1 });
-        previewCanvas.width = vp.width; previewCanvas.height = vp.height;
-        const tmp = document.createElement('canvas'); tmp.width = vp.width; tmp.height = vp.height;
-        await page.render({ canvasContext: tmp.getContext('2d'), viewport: vp }).promise;
-        basePageCanvas = tmp;
-        document.getElementById('previewLabel').textContent = `Tap or drag anywhere on Page ${pageNum} to move your signature`;
-        drawPreviewOverlay();
-      }
-      function drawPreviewOverlay() {
-        if (!basePageCanvas) return;
-        pCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height); pCtx.drawImage(basePageCanvas, 0, 0);
-        if (!hasSignature()) return;
-        const sigSrc = getSignatureCanvas(), w = previewCanvas.width * (sigSizePct / 100), h = (sigSrc.height / sigSrc.width) * w;
-        pCtx.drawImage(sigSrc, Math.max(0, Math.min(previewCanvas.width - w, sigX * previewCanvas.width - w / 2)), Math.max(0, Math.min(previewCanvas.height - h, sigY * previewCanvas.height - h / 2)), w, h);
-      }
+      renderList();
+    };
 
-      const getPadPos = e => { const r = sigCanvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (sigCanvas.width / r.width), y: (e.clientY - r.top) * (sigCanvas.height / r.height) }; };
-      sigCanvas.addEventListener('pointerdown', e => { sigCanvas.setPointerCapture(e.pointerId); curStroke = { color: ink, pts: [getPadPos(e)] }; strokes.push(curStroke); });
-      sigCanvas.addEventListener('pointermove', e => { if (!curStroke) return; curStroke.pts.push(getPadPos(e)); redrawSigPad(); });
-      sigCanvas.addEventListener('pointerup', () => { curStroke = null; redrawSigPad(); });
-      document.getElementById('undoSig').onclick = () => { strokes.pop(); redrawSigPad(); };
-      document.getElementById('clearSig').onclick = () => { strokes = []; redrawSigPad(); };
-      document.getElementById('modeDraw').onclick = () => { mode = 'draw'; document.getElementById('modeDraw').classList.add('active'); document.getElementById('modeType').classList.remove('active'); document.getElementById('drawBox').classList.remove('hidden'); document.getElementById('typeBox').classList.add('hidden'); updateBtnState(); drawPreviewOverlay(); };
-      document.getElementById('modeType').onclick = () => { mode = 'type'; document.getElementById('modeType').classList.add('active'); document.getElementById('modeDraw').classList.remove('active'); document.getElementById('typeBox').classList.remove('hidden'); document.getElementById('drawBox').classList.add('hidden'); updateBtnState(); drawPreviewOverlay(); };
-      typeInput.addEventListener('input', () => { updateBtnState(); drawPreviewOverlay(); });
-      toolPanel.querySelectorAll('.color-dot').forEach(d => d.onclick = () => { toolPanel.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active')); d.classList.add('active'); ink = d.dataset.ink; if (mode === 'type') drawPreviewOverlay(); });
-      document.getElementById('signPageSel').onchange = e => { selectedPage = Number(e.target.value); renderPagePreview(selectedPage); };
-      toolPanel.querySelectorAll('[data-qpos]').forEach(b => b.onclick = () => { toolPanel.querySelectorAll('[data-qpos]').forEach(x => x.classList.remove('active')); b.classList.add('active'); sigX = b.dataset.qpos === 'left' ? 0.22 : b.dataset.qpos === 'center' ? 0.5 : 0.78; sigY = 0.85; drawPreviewOverlay(); });
-      document.getElementById('sigSizeSlider').oninput = e => { sigSizePct = Number(e.target.value); document.getElementById('sigSizeVal').textContent = sigSizePct + '%'; drawPreviewOverlay(); };
+    document.getElementById('clearAllBtn').onclick = () => {
+      items = [];
+      editorView.classList.add('hidden');
+      stickyBar.classList.add('hidden');
+      uploadBox.classList.remove('hidden');
+    };
 
-      function moveSigToPointer(e) { const r = previewCanvas.getBoundingClientRect(); sigX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); sigY = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); drawPreviewOverlay(); }
-      previewCanvas.addEventListener('pointerdown', e => { if (!hasSignature()) return; isDraggingSig = true; previewCanvas.setPointerCapture(e.pointerId); moveSigToPointer(e); });
-      previewCanvas.addEventListener('pointermove', e => { if (!isDraggingSig) return; moveSigToPointer(e); });
-      previewCanvas.addEventListener('pointerup', () => { isDraggingSig = false; });
+    pdfFiles.onchange = async (e) => {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+      statusEl.textContent = 'Loading PDFs...';
+      for (const f of files) items.push(await inspectPdf(f));
+      uploadBox.classList.add('hidden');
+      resultView.classList.add('hidden');
+      editorView.classList.remove('hidden');
+      stickyBar.classList.remove('hidden');
+      renderList();
+      statusEl.textContent = '';
+      pdfFiles.value = '';
+    };
 
-      doSignBtn.onclick = async () => {
-        if (!hasSignature()) return;
-        statusMsg.textContent = 'Applying signature...';
-        const sigSrc = getSignatureCanvas(), pngData = await fetch(sigSrc.toDataURL('image/png')).then(r => r.arrayBuffer());
-        const doc = await PDFLib.PDFDocument.load(currentPdfBytes), sigImg = await doc.embedPng(pngData), page = doc.getPages()[selectedPage - 1];
-        const { width, height } = page.getSize(), sigW = width * (sigSizePct / 100), sigH = (sigImg.height / sigImg.width) * sigW;
-        page.drawImage(sigImg, { x: Math.max(0, Math.min(width - sigW, sigX * width - sigW / 2)), y: Math.max(0, Math.min(height - sigH, height - (sigY * height) - sigH / 2)), width: sigW, height: sigH });
-        downloadBytes(await doc.save(), (document.getElementById('signOutName').value.trim() || defaultOut).replace(/(\.pdf)?$/i, '.pdf'));
-        statusMsg.textContent = 'Done! Signed PDF saved.';
-      };
-      await renderPagePreview(1);
+    mergeBtn.onclick = async () => {
+      if (items.length < 2) return;
+      mergeBtn.disabled = true;
+      statusEl.textContent = 'Merging PDFs...';
+      const t0 = performance.now();
+
+      const merged = await PDFLib.PDFDocument.create();
+      for (const item of items) {
+        const doc = await PDFLib.PDFDocument.load(item.bytes);
+        (await merged.copyPages(doc, doc.getPageIndices())).forEach(p => merged.addPage(p));
+      }
+      const bytes = await merged.save();
+      const elapsed = Math.round(performance.now() - t0);
+      const filename = (outName.value.trim() || 'Doc-Scan-merged.pdf').replace(/(\.pdf)?$/i, '.pdf');
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+
+      lastResult = { blob, filename };
+      document.getElementById('resName').textContent = filename;
+      document.getElementById('resPages').textContent = `${merged.getPageCount()} pages`;
+      document.getElementById('resSize').textContent = `${Math.max(1, Math.round(blob.size / 1024))} KB`;
+      document.getElementById('resTime').textContent = `Done In ${elapsed} ms`;
+      const resThumb = document.getElementById('resThumb');
+      if (items[0] && items[0].thumb) { resThumb.src = items[0].thumb; resThumb.classList.remove('hidden'); }
+
+      editorView.classList.add('hidden');
+      stickyBar.classList.add('hidden');
+      resultView.classList.remove('hidden');
+      mergeBtn.disabled = false;
+      statusEl.textContent = '';
+      window.scrollTo(0, 0);
+    };
+
+    function triggerDownload() {
+      if (!lastResult) return;
+      const url = URL.createObjectURL(lastResult.blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = lastResult.filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
+    document.getElementById('downloadBtn').onclick = triggerDownload;
+    document.getElementById('shareBtn').onclick = async () => {
+      if (!lastResult) return;
+      const file = new File([lastResult.blob], lastResult.filename, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: lastResult.filename }); return; } catch {}
+      }
+      triggerDownload();
+    };
+    document.getElementById('againBtn').onclick = () => {
+      resultView.classList.add('hidden');
+      editorView.classList.remove('hidden');
+      stickyBar.classList.remove('hidden');
+    };
   </script>
 </body>
 </html>
