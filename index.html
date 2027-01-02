@@ -508,7 +508,7 @@
       { id: 'img2pdf',   cat: 'convert',  icon: '📷', name: 'Images to PDF',   desc: 'Reorder photos, pick portrait or landscape, and export a clean PDF.',       accept: 'image/*',         multiple: true,  btn: '+ Choose Photos',    uploadTitle: 'Select photos to convert',  uploadHint: 'Choose JPG or PNG images from your gallery or files.' },
       { id: 'pdf2img',   cat: 'convert',  icon: '🖼️', name: 'PDF to Images',   desc: 'Render crisp PNG or JPG images and save individually or all in a ZIP.',    accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
       { id: 'watermark', cat: 'stamp',    icon: '💧', name: 'Add Watermark',   desc: 'Add CONFIDENTIAL, DRAFT, or custom text with opacity and size controls.',  accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
-      { id: 'numbers',   cat: 'stamp',    icon: '🔢', name: 'Page Numbers',    desc: 'Add clean page numbers to the top or bottom of every page.',                accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
+      { id: 'numbers',   cat: 'stamp',    icon: '🔢', name: 'Page Numbers',    desc: 'Stamp page numbers across every page with custom position and style.',     accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
       { id: 'sign',      cat: 'stamp',    icon: '✍️', name: 'Sign PDF',        desc: 'Create your signature, tap or drag to place it, and save your signed PDF.', accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' }
     ];
 
@@ -568,6 +568,7 @@
       if (tool.id === 'pdf2img')   { window.location.href = './pdf-to-image.html'; return; }
       if (tool.id === 'split')     { window.location.href = './split.html'; return; }
       if (tool.id === 'watermark') { window.location.href = './watermark.html'; return; }
+      if (tool.id === 'numbers')   { window.location.href = './page-numbers.html'; return; }
 
       currentTool = tool; mergeItems = []; imgItems = []; currentPdfBytes = null;
       imgOpts = { orient: 'portrait', size: 'a4', margin: 'small' };
@@ -635,7 +636,6 @@
           currentPdfBytes = new Uint8Array(await file.arrayBuffer());
           uploadBox.classList.add('hidden'); toolPanel.classList.remove('hidden');
           if (currentTool.id === 'organize') await renderOrganizeUI();
-          else if (currentTool.id === 'numbers') renderNumbersUI();
           else if (currentTool.id === 'sign') await renderSignUI();
         }
         statusMsg.textContent = '';
@@ -952,31 +952,7 @@
       });
     }
 
-    /* ================= 4. PAGE NUMBERS ================= */
-    function renderNumbersUI() {
-      toolPanel.innerHTML = `
-        <div class="file-row"><span class="file-row-name">${currentFileName}</span></div>
-        <div class="field"><label>Position</label><select id="numPos"><option value="bc">Bottom Center</option><option value="br">Bottom Right</option><option value="tr">Top Right</option></select></div>
-        <div class="field"><label>Format</label><select id="numFmt"><option value="n">1, 2, 3</option><option value="page">Page 1, Page 2</option><option value="of">1 / N</option></select></div>
-        <button class="action-btn" id="doNum">Add Page Numbers &amp; Download</button>`;
-      document.getElementById('doNum').onclick = async () => {
-        statusMsg.textContent = 'Adding page numbers...';
-        const { PDFDocument, StandardFonts, rgb } = PDFLib;
-        const pdfDoc = await PDFDocument.load(currentPdfBytes);
-        const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-        const pages = pdfDoc.getPages(), pos = document.getElementById('numPos').value, fmt = document.getElementById('numFmt').value;
-        pages.forEach((page, i) => {
-          const { width, height } = page.getSize();
-          const label = fmt === 'page' ? `Page ${i + 1}` : fmt === 'of' ? `${i + 1} / ${pages.length}` : `${i + 1}`;
-          const tw = font.widthOfTextAtSize(label, 12);
-          page.drawText(label, { x: pos === 'bc' ? (width - tw) / 2 : width - tw - 28, y: pos === 'tr' ? height - 28 : 22, size: 12, font, color: rgb(0.2, 0.2, 0.2) });
-        });
-        downloadBytes(await pdfDoc.save(), currentFileName.replace(/\.pdf$/i, '') + '_numbered.pdf');
-        statusMsg.textContent = 'Done! Numbered PDF downloaded.';
-      };
-    }
-
-    /* ================= 5. SIGN PDF ================= */
+    /* ================= 4. SIGN PDF ================= */
     function getSignInfoHTML() {
       return `
         <div style="display:flex; flex-direction:column; gap:16px; margin-top:8px;">
