@@ -158,10 +158,6 @@
     .seg-btn { flex: 1; border: none; background: transparent; color: var(--muted); padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
 
-    .presets { display: flex; flex-wrap: wrap; gap: 6px; }
-    .preset-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .preset-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
     .color-row { display: flex; gap: 10px; align-items: center; }
     .color-dot { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
     .color-dot.active { border-color: var(--teal); transform: scale(1.1); }
@@ -511,7 +507,7 @@
       { id: 'organize',  cat: 'organize', icon: '🔄', name: 'Rotate & Delete', desc: 'Rotate individual pages, reorder them, or delete pages you do not need.',  accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File',  uploadTitle: 'Select a PDF to organize',  uploadHint: 'Choose a PDF from your device to rotate, reorder, or delete pages.' },
       { id: 'img2pdf',   cat: 'convert',  icon: '📷', name: 'Images to PDF',   desc: 'Reorder photos, pick portrait or landscape, and export a clean PDF.',       accept: 'image/*',         multiple: true,  btn: '+ Choose Photos',    uploadTitle: 'Select photos to convert',  uploadHint: 'Choose JPG or PNG images from your gallery or files.' },
       { id: 'pdf2img',   cat: 'convert',  icon: '🖼️', name: 'PDF to Images',   desc: 'Render crisp PNG or JPG images and save individually or all in a ZIP.',    accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
-      { id: 'watermark', cat: 'stamp',    icon: '💧', name: 'Add Watermark',   desc: 'Stamp CONFIDENTIAL, DRAFT, or custom text with opacity & angle.',           accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
+      { id: 'watermark', cat: 'stamp',    icon: '💧', name: 'Add Watermark',   desc: 'Add CONFIDENTIAL, DRAFT, or custom text with opacity and size controls.',  accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
       { id: 'numbers',   cat: 'stamp',    icon: '🔢', name: 'Page Numbers',    desc: 'Add clean page numbers to the top or bottom of every page.',                accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
       { id: 'sign',      cat: 'stamp',    icon: '✍️', name: 'Sign PDF',        desc: 'Create your signature, tap or drag to place it, and save your signed PDF.', accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' }
     ];
@@ -569,8 +565,9 @@
     document.querySelectorAll('[data-gohome]').forEach(b => b.onclick = goHome);
 
     function openTool(tool) {
-      if (tool.id === 'pdf2img') { window.location.href = './pdf-to-image.html'; return; }
-      if (tool.id === 'split')   { window.location.href = './split.html'; return; }
+      if (tool.id === 'pdf2img')   { window.location.href = './pdf-to-image.html'; return; }
+      if (tool.id === 'split')     { window.location.href = './split.html'; return; }
+      if (tool.id === 'watermark') { window.location.href = './watermark.html'; return; }
 
       currentTool = tool; mergeItems = []; imgItems = []; currentPdfBytes = null;
       imgOpts = { orient: 'portrait', size: 'a4', margin: 'small' };
@@ -606,11 +603,6 @@
       return (bytes / 1048576).toFixed(1) + ' MB';
     }
 
-    function hexToRgbNorm(hex) {
-      const n = parseInt(hex.slice(1), 16);
-      return { r: ((n >> 16) & 255) / 255, g: ((n >> 8) & 255) / 255, b: (n & 255) / 255 };
-    }
-
     async function makePdfThumb(file) {
       if (typeof pdfjsLib === 'undefined') return null;
       try {
@@ -643,7 +635,6 @@
           currentPdfBytes = new Uint8Array(await file.arrayBuffer());
           uploadBox.classList.add('hidden'); toolPanel.classList.remove('hidden');
           if (currentTool.id === 'organize') await renderOrganizeUI();
-          else if (currentTool.id === 'watermark') renderWatermarkUI();
           else if (currentTool.id === 'numbers') renderNumbersUI();
           else if (currentTool.id === 'sign') await renderSignUI();
         }
@@ -961,57 +952,7 @@
       });
     }
 
-    /* ================= 4. ADD WATERMARK ================= */
-    function renderWatermarkUI() {
-      let wmColor = '#dc2626';
-      toolPanel.innerHTML = `
-        <div class="file-row"><span class="file-row-name">${currentFileName}</span></div>
-        <div class="field"><label>Watermark Text</label>
-          <div class="presets">
-            <button type="button" class="preset-btn active" data-t="CONFIDENTIAL">CONFIDENTIAL</button>
-            <button type="button" class="preset-btn" data-t="DRAFT">DRAFT</button>
-            <button type="button" class="preset-btn" data-t="APPROVED">APPROVED</button>
-            <button type="button" class="preset-btn" data-t="COPY">COPY</button>
-          </div>
-          <input type="text" id="wmText" class="text-input" value="CONFIDENTIAL" />
-        </div>
-        <div class="field"><label><span>Size</span><span id="wmSizeV">48px</span></label><input type="range" id="wmSize" min="18" max="110" value="48" /></div>
-        <div class="field"><label><span>Opacity</span><span id="wmOpV">30%</span></label><input type="range" id="wmOp" min="5" max="100" value="30" /></div>
-        <div class="field"><label><span>Angle</span><span id="wmAngV">45°</span></label><input type="range" id="wmAng" min="-90" max="90" value="45" /></div>
-        <div class="field"><label>Color</label><div class="color-row">
-          <div class="color-dot active" data-c="#dc2626" style="background:#dc2626;"></div>
-          <div class="color-dot" data-c="#2563eb" style="background:#2563eb;"></div>
-          <div class="color-dot" data-c="#475569" style="background:#475569;"></div>
-          <div class="color-dot" data-c="#000000" style="background:#000000; border:1px solid #475569;"></div>
-        </div></div>
-        <button class="action-btn" id="doWm">Apply Watermark &amp; Download</button>`;
-      toolPanel.querySelectorAll('.preset-btn').forEach(b => b.onclick = () => {
-        toolPanel.querySelectorAll('.preset-btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
-        document.getElementById('wmText').value = b.dataset.t;
-      });
-      toolPanel.querySelectorAll('.color-dot').forEach(d => d.onclick = () => {
-        toolPanel.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active')); d.classList.add('active'); wmColor = d.dataset.c;
-      });
-      document.getElementById('wmSize').oninput = e => document.getElementById('wmSizeV').textContent = e.target.value + 'px';
-      document.getElementById('wmOp').oninput = e => document.getElementById('wmOpV').textContent = e.target.value + '%';
-      document.getElementById('wmAng').oninput = e => document.getElementById('wmAngV').textContent = e.target.value + '°';
-      document.getElementById('doWm').onclick = async () => {
-        const text = document.getElementById('wmText').value.trim(); if (!text) return;
-        statusMsg.textContent = 'Stamping watermark...';
-        const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
-        const pdfDoc = await PDFDocument.load(currentPdfBytes);
-        const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-        const size = Number(document.getElementById('wmSize').value), opacity = Number(document.getElementById('wmOp').value) / 100, angle = Number(document.getElementById('wmAng').value), c = hexToRgbNorm(wmColor);
-        for (const page of pdfDoc.getPages()) {
-          const { width, height } = page.getSize(), tw = font.widthOfTextAtSize(text, size), rad = (angle * Math.PI) / 180;
-          page.drawText(text, { x: width / 2 - (tw / 2) * Math.cos(rad), y: height / 2 - (tw / 2) * Math.sin(rad), size, font, color: rgb(c.r, c.g, c.b), opacity, rotate: degrees(angle) });
-        }
-        downloadBytes(await pdfDoc.save(), currentFileName.replace(/\.pdf$/i, '') + '_watermarked.pdf');
-        statusMsg.textContent = 'Done! Watermarked PDF downloaded.';
-      };
-    }
-
-    /* ================= 5. PAGE NUMBERS ================= */
+    /* ================= 4. PAGE NUMBERS ================= */
     function renderNumbersUI() {
       toolPanel.innerHTML = `
         <div class="file-row"><span class="file-row-name">${currentFileName}</span></div>
@@ -1035,7 +976,7 @@
       };
     }
 
-    /* ================= 6. SIGN PDF ================= */
+    /* ================= 5. SIGN PDF ================= */
     function getSignInfoHTML() {
       return `
         <div style="display:flex; flex-direction:column; gap:16px; margin-top:8px;">
