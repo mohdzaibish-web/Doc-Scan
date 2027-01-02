@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d1117" id="metaThemeColor" />
+  <title>Organize &amp; Rotate PDF — Doc-Scan Studio</title>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117; --surface: #131922; --surface-2: #1c2431; --border: #253041;
+      --text: #f0f6fc; --muted: #94a3b8;
+      --emerald: #059669; --emerald-hover: #047857; --emerald-soft: rgba(16, 185, 129, 0.16); --emerald-text: #34d399;
+      --green: #4ade80; --green-bg: rgba(34, 197, 94, 0.14); --save-btn: #15803d; --danger: #f87171;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --border: #e2e8f0;
+      --text: #0f172a; --muted: #475569;
+      --emerald: #059669; --emerald-hover: #047857; --emerald-soft: rgba(5, 150, 105, 0.12); --emerald-text: #047857;
+      --green: #15803d; --green-bg: rgba(22, 163, 74, 0.1); --save-btn: #15803d; --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 104px; }
+    header { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; }
+    .hdr { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 17px; }
+    .brand-badge { width: 32px; height: 32px; border-radius: 9px; background: #dc2626; color: #fff; display: grid; place-items: center; }
+    .priv { font-size: 12px; font-weight: 600; color: var(--green); background: var(--green-bg); border: 1px solid rgba(74,222,128,0.3); padding: 5px 10px; border-radius: 999px; }
+    .theme-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    main { max-width: 680px; margin: 0 auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 16px; }
+    .hidden { display: none !important; }
+    .tool-top { display: flex; align-items: center; gap: 12px; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 18px; cursor: pointer; text-decoration: none; display: grid; place-items: center; flex-shrink: 0; }
+    .tool-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--emerald-soft); color: var(--emerald-text); display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+    .tool-top h1 { font-size: 20px; font-weight: 800; }
+    .tool-top p { font-size: 13px; color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .upload { border: 2px dashed rgba(16,185,129,0.5); border-radius: 20px; padding: 40px 20px; text-align: center; background: var(--surface); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .upload-icon { width: 58px; height: 58px; border-radius: 16px; background: var(--emerald-soft); color: var(--emerald-text); display: grid; place-items: center; font-size: 24px; }
+    .btn-emerald { background: var(--emerald); color: #fff; border: none; border-radius: 999px; padding: 13px 26px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn-emerald:hover:not(:disabled) { background: var(--emerald-hover); }
+    .btn-emerald:disabled { opacity: 0.45; cursor: not-allowed; }
+    .file-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 7px 13px; font-size: 12.5px; font-weight: 700; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; }
+    .pill.emerald { background: var(--emerald-soft); border-color: rgba(16,185,129,0.4); color: var(--emerald-text); }
+    input[type="file"] { display: none; }
+    input[type="text"] { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+    .org-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .org-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .org-card.deleted { opacity: 0.45; border-style: dashed; }
+    .org-preview { background: var(--bg); border-radius: 10px; padding: 8px; display: flex; align-items: center; justify-content: center; height: 165px; overflow: hidden; }
+    .org-preview img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; border-radius: 4px; transition: transform 0.2s; }
+    .org-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); font-weight: 700; }
+    .org-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .org-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mini-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 7px 6px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .mini-btn.danger { color: var(--danger); }
+    .sticky-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: rgba(13,17,23,0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 12px 16px; }
+    [data-theme="light"] .sticky-bar { background: rgba(255,255,255,0.94); }
+    .sticky-inner { max-width: 680px; margin: 0 auto; }
+    .sticky-bar .btn-emerald { width: 100%; padding: 15px; }
+    .result { text-align: center; align-items: center; padding: 24px 18px; }
+    .ok-circle { width: 64px; height: 64px; border-radius: 50%; background: var(--green-bg); border: 2px solid var(--green); color: var(--green); display: grid; place-items: center; font-size: 30px; font-weight: 800; }
+    .result-thumb { width: 180px; max-height: 150px; object-fit: contain; background: #fff; border-radius: 10px; border: 1px solid var(--border); padding: 4px; }
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; }
+    .btn-save { width: 100%; background: var(--save-btn); color: #fff; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .result-row { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-sec { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 14px; padding: 12px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .info-card h2, .info-card h3 { font-size: 17px; font-weight: 800; }
+    .info-card p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .step { display: flex; gap: 12px; align-items: flex-start; }
+    .step-n { width: 26px; height: 26px; border-radius: 50%; background: var(--emerald-soft); color: var(--emerald-text); font-size: 12.5px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0; margin-top: 2px; }
+    .why { display: flex; gap: 10px; font-size: 13.5px; color: var(--muted); }
+    .faq-item { border: 1px solid var(--border); border-radius: 14px; background: var(--bg); overflow: hidden; }
+    .faq-q { width: 100%; background: transparent; border: none; color: var(--text); padding: 14px 16px; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
+    .faq-item.open .faq-q { color: var(--emerald-text); }
+    .faq-a { display: none; padding: 0 16px 14px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .faq-item.open .faq-a { display: block; }
+    .more-list { display: flex; flex-direction: column; gap: 10px; }
+    .more-link { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); text-decoration: none; color: var(--text); transition: border-color 0.15s; }
+    .more-link:hover { border-color: var(--emerald); }
+    .more-ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
+    .more-link strong { display: block; font-size: 14.5px; }
+    .more-link span { font-size: 12.5px; color: var(--muted); }
+    .site-footer { border-top: 1px solid var(--border); margin-top: 24px; padding: 24px 16px 32px; display: flex; justify-content: center; }
+    .footer-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--green); background: var(--green-bg); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .status { font-size: 13px; color: var(--emerald-text); text-align: center; min-height: 18px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr">
+      <a class="brand" href="./"><span class="brand-badge">📄</span><span>Doc-Scan Studio</span></a>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="priv">🛡️ 100% Private</span>
+        <button type="button" class="theme-btn" id="themeBtn">☀️ Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tool-top">
+      <a class="icon-btn" href="./" title="Back">←</a>
+      <div class="tool-icon">🔄</div>
+      <div>
+        <h1>Organize &amp; Rotate PDF</h1>
+        <p>Rotate pages 90° or 180°, reorder pages, or delete pages you don't need.</p>
+      </div>
+    </div>
+
+    <div class="upload" id="uploadBox">
+      <div class="upload-icon">⬆️</div>
+      <h2 style="font-size:19px; font-weight:800;">Select a PDF to organize</h2>
+      <p style="font-size:13.5px; color:var(--muted);">Fix sideways scans, rearrange pages, and remove blank pages locally.</p>
+      <label for="pdfFile" class="btn-emerald">+ Choose PDF File</label>
+      <input type="file" id="pdfFile" accept="application/pdf" />
+      <p style="font-size:12px; color:var(--green);">🛡️ Processed 100% locally on your device</p>
+    </div>
+
+    <div id="editorView" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card file-bar">
+        <span id="fileMeta" style="font-weight:700; font-size:13.5px;"></span>
+        <label for="pdfFile" class="pill">Change PDF</label>
+      </div>
+
+      <div class="card">
+        <div class="pill-row">
+          <span class="pill emerald" id="keptBadge">0 kept</span>
+          <button type="button" class="pill" id="rotAllRight">↻ Rotate All +90°</button>
+          <button type="button" class="pill" id="rotAllLeft">↺ Rotate All -90°</button>
+          <button type="button" class="pill" id="resetBtn">Reset edits</button>
+        </div>
+      </div>
+
+      <div class="org-grid" id="orgGrid"></div>
+
+      <div class="card">
+        <label style="font-size:13px; font-weight:700; color:var(--muted);">Output filename</label>
+        <input type="text" id="outName" />
+      </div>
+    </div>
+
+    <div class="card result hidden" id="resultView">
+      <div class="ok-circle">✓</div>
+      <h2 style="font-size:22px;">Your PDF is ready!</h2>
+      <p id="resName" style="font-size:13.5px; color:var(--muted);"></p>
+      <img id="resThumb" class="result-thumb hidden" alt="Organized preview" />
+      <div class="stats">
+        <span class="stat" id="resPages"></span>
+        <span class="stat" id="resSize"></span>
+        <span class="stat" id="resTime"></span>
+      </div>
+      <button type="button" class="btn-save" id="downloadBtn">⬇ Download PDF</button>
+      <div class="result-row">
+        <button type="button" class="btn-sec" id="shareBtn">Share</button>
+        <button type="button" class="btn-sec" id="againBtn">↻ Edit again</button>
+      </div>
+      <p style="font-size:12px; color:var(--green);">🛡️ Created locally — never uploaded to any server</p>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="info-card">
+      <h2>Organize &amp; Rotate PDF Online Free</h2>
+      <p>Fix upside-down or sideways scanned pages, rearrange chapters, and delete unwanted blank pages right inside your browser. Every edit happens privately on your device with zero server uploads.</p>
+    </div>
+
+    <div class="info-card">
+      <h3>How to Use Organize &amp; Rotate PDF</h3>
+      <div class="step"><div class="step-n">1</div><div><strong>Open your PDF document</strong><p>Tap Choose PDF File to render fast preview thumbnails of every page locally.</p></div></div>
+      <div class="step"><div class="step-n">2</div><div><strong>Rotate, reorder, or delete pages</strong><p>Use ↺ / ↻ to rotate individual pages (or Rotate All for bulk fixes), tap Prev / Next to reorder, and tap 🗑️ to remove or restore any page.</p></div></div>
+      <div class="step"><div class="step-n">3</div><div><strong>Save your updated PDF</strong><p>Name your output file and tap Save Updated PDF to download the clean result immediately.</p></div></div>
+    </div>
+
+    <div class="info-card">
+      <h3>Why Use Doc-Scan Studio?</h3>
+      <div class="why"><span>🛡️</span><span>100% local processing—private scans and contracts never leave your device.</span></div>
+      <div class="why"><span>🛡️</span><span>Lossless page rotation and reordering keeps original text crisp and searchable.</span></div>
+      <div class="why"><span>🛡️</span><span>One-tap undo/restore lets you recover deleted pages before saving.</span></div>
+    </div>
+
+    <div class="info-card">
+      <h3>Organize &amp; Rotate PDF FAQ</h3>
+      <div class="faq-item open">
+        <button type="button" class="faq-q"><span>Can I rotate just one page instead of the entire PDF?</span><span>⌄</span></button>
+        <div class="faq-a">Yes. Each page thumbnail has its own ↺ (-90°) and ↻ (+90°) buttons so you can fix individual sideways pages without affecting the rest of the document.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q"><span>What if I accidentally delete a page?</span><span>⌄</span></button>
+        <div class="faq-a">Deleted pages stay dimmed in the grid with a ↩ restore button until you save—or tap Reset edits to restore the entire document to its original order.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q"><span>Does rotating a PDF reduce its image or text quality?</span><span>⌄</span></button>
+        <div class="faq-a">No. Rotation updates the PDF's native page orientation metadata without re-compressing text or images.</div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>More Free PDF Tools</h3>
+      <div class="more-list">
+        <a class="more-link" href="./merge.html"><div class="more-ico" style="background:rgba(239,68,68,0.16); color:#f87171;">🧩</div><div><strong>Merge PDF</strong><span>Combine multiple PDFs in any order</span></div></a>
+        <a class="more-link" href="./split.html"><div class="more-ico" style="background:rgba(37,99,235,0.18); color:#60a5fa;">✂️</div><div><strong>Split PDF</strong><span>Extract pages by tap or range</span></div></a>
+        <a class="more-link" href="./"><div class="more-ico" style="background:rgba(234,88,12,0.16); color:#fb923c;">📷</div><div><strong>Image to PDF</strong><span>Turn JPG &amp; PNG photos into PDF</span></div></a>
+        <a class="more-link" href="./"><div class="more-ico" style="background:rgba(20,184,166,0.16); color:#2dd4bf;">✍️</div><div><strong>Sign PDF</strong><span>Draw or type your signature</span></div></a>
+        <a class="more-link" href="./page-numbers.html"><div class="more-ico" style="background:rgba(99,102,241,0.18); color:#818cf8;">🔢</div><div><strong>Page Numbers</strong><span>Add clean page numbering</span></div></a>
+        <a class="more-link" href="./watermark.html"><div class="more-ico" style="background:rgba(14,165,233,0.16); color:#38bdf8;">💧</div><div><strong>Add Watermark</strong><span>Stamp text across every page</span></div></a>
+        <a class="more-link" href="./pdf-to-image.html"><div class="more-ico" style="background:rgba(244,63,94,0.16); color:#fb7185;">🖼️</div><div><strong>PDF to Images</strong><span>Save pages as PNG or JPG</span></div></a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-pill">🔒 100% Private — Files Never Leave Your Device</div>
+  </footer>
+
+  <div class="sticky-bar hidden" id="stickyBar">
+    <div class="sticky-inner">
+      <button type="button" class="btn-emerald" id="saveBtn" disabled>💾 Save Updated PDF</button>
+    </div>
+  </div>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const themeBtn = document.getElementById('themeBtn');
+    const metaTheme = document.getElementById('metaThemeColor');
+    function setTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      themeBtn.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+      metaTheme.content = t === 'dark' ? '#0d1117' : '#f8fafc';
+      localStorage.setItem('docscan-theme', t);
+    }
+    setTheme(localStorage.getItem('docscan-theme') || 'dark');
+    themeBtn.onclick = () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+
+    document.querySelectorAll('.faq-q').forEach(btn => {
+      btn.onclick = () => btn.parentElement.classList.toggle('open');
+    });
+
+    const pdfFile = document.getElementById('pdfFile');
+    const uploadBox = document.getElementById('uploadBox');
+    const editorView = document.getElementById('editorView');
+    const resultView = document.getElementById('resultView');
+    const stickyBar = document.getElementById('stickyBar');
+    const orgGrid = document.getElementById('orgGrid');
+    const keptBadge = document.getElementById('keptBadge');
+    const outName = document.getElementById('outName');
+    const saveBtn = document.getElementById('saveBtn');
+    const statusEl = document.getElementById('status');
+
+    let srcBytes = null, pages = [], lastResult = null;
+
+    function renderGrid() {
+      const kept = pages.filter(p => !p.deleted).length;
+      keptBadge.textContent = `${kept} of ${pages.length} kept`;
+      saveBtn.disabled = kept === 0;
+      saveBtn.textContent = kept === 0 ? 'Keep at least 1 page' : `💾 Save Updated PDF (${kept} page${kept > 1 ? 's' : ''})`;
+
+      orgGrid.innerHTML = '';
+      pages.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'org-card' + (p.deleted ? ' deleted' : '');
+        card.innerHTML = `
+          <div class="org-preview"><img src="${p.thumb}" style="transform: rotate(${p.rot}deg);" alt="Page ${p.origNum}" /></div>
+          <div class="org-meta"><span>Page ${p.origNum}${p.rot ? ' · ' + p.rot + '°' : ''}</span><span>#${idx + 1}</span></div>
+          <div class="org-btns">
+            <button type="button" class="mini-btn" onclick="rotPage(${idx}, -90)" title="Rotate -90°">↺</button>
+            <button type="button" class="mini-btn" onclick="rotPage(${idx}, 90)" title="Rotate +90°">↻</button>
+            <button type="button" class="mini-btn" onclick="rotPage(${idx}, 180)" title="Rotate 180°">180°</button>
+            <button type="button" class="mini-btn danger" onclick="toggleDel(${idx})" title="${p.deleted ? 'Restore' : 'Delete'}">${p.deleted ? '↩' : '🗑️'}</button>
+          </div>
+          <div class="org-nav">
+            <button type="button" class="mini-btn" onclick="movePage(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>&lt; Prev</button>
+            <button type="button" class="mini-btn" onclick="movePage(${idx}, 1)" ${idx === pages.length - 1 ? 'disabled' : ''}>Next &gt;</button>
+          </div>`;
+        orgGrid.appendChild(card);
+      });
+    }
+
+    window.rotPage = (i, delta) => { pages[i].rot = (pages[i].rot + delta + 360) % 360; renderGrid(); };
+    window.toggleDel = (i) => { pages[i].deleted = !pages[i].deleted; renderGrid(); };
+    window.movePage = (i, dir) => {
+      const t = i + dir;
+      if (t < 0 || t >= pages.length) return;
+      [pages[i], pages[t]] = [pages[t], pages[i]];
+      renderGrid();
+    };
+
+    document.getElementById('rotAllRight').onclick = () => { pages.forEach(p => { if (!p.deleted) p.rot = (p.rot + 90) % 360; }); renderGrid(); };
+    document.getElementById('rotAllLeft').onclick = () => { pages.forEach(p => { if (!p.deleted) p.rot = (p.rot + 270) % 360; }); renderGrid(); };
+    document.getElementById('resetBtn').onclick = () => {
+      pages.sort((a, b) => a.origNum - b.origNum);
+      pages.forEach(p => { p.rot = 0; p.deleted = false; });
+      renderGrid();
+    };
+
+    pdfFile.onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      statusEl.textContent = 'Rendering page thumbnails...';
+      srcBytes = new Uint8Array(await file.arrayBuffer());
+      const pdf = await pdfjsLib.getDocument({ data: srcBytes.slice() }).promise;
+      pages = [];
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const vp = page.getViewport({ scale: 0.45 });
+        const c = document.createElement('canvas');
+        c.width = vp.width; c.height = vp.height;
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        pages.push({ index: i - 1, origNum: i, rot: 0, deleted: false, thumb: c.toDataURL('image/jpeg', 0.8) });
+      }
+
+      document.getElementById('fileMeta').textContent = `${file.name} · ${pages.length} page${pages.length > 1 ? 's' : ''}`;
+      outName.value = file.name.replace(/\.pdf$/i, '').replace(/([_-]organized)+$/i, '') + '-organized.pdf';
+      uploadBox.classList.add('hidden');
+      resultView.classList.add('hidden');
+      editorView.classList.remove('hidden');
+      stickyBar.classList.remove('hidden');
+      renderGrid();
+      statusEl.textContent = '';
+      pdfFile.value = '';
+    };
+
+    saveBtn.onclick = async () => {
+      const kept = pages.filter(p => !p.deleted);
+      if (!kept.length) return;
+      saveBtn.disabled = true;
+      statusEl.textContent = 'Building updated PDF...';
+      const t0 = performance.now();
+
+      const src = await PDFLib.PDFDocument.load(srcBytes);
+      const out = await PDFLib.PDFDocument.create();
+      for (const item of kept) {
+        const [pg] = await out.copyPages(src, [item.index]);
+        const cur = pg.getRotation().angle || 0;
+        pg.setRotation(PDFLib.degrees((cur + item.rot) % 360));
+        out.addPage(pg);
+      }
+
+      const bytes = await out.save();
+      const elapsed = Math.round(performance.now() - t0);
+      const filename = (outName.value.trim() || 'organized.pdf').replace(/(\.pdf)?$/i, '.pdf');
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+
+      lastResult = { blob, filename };
+      document.getElementById('resName').textContent = filename;
+      document.getElementById('resPages').textContent = `${kept.length} page${kept.length > 1 ? 's' : ''}`;
+      document.getElementById('resSize').textContent = `${Math.max(1, Math.round(blob.size / 1024))} KB`;
+      document.getElementById('resTime').textContent = `Done In ${elapsed} ms`;
+      const resThumb = document.getElementById('resThumb');
+      if (kept[0] && kept[0].thumb) {
+        resThumb.src = kept[0].thumb;
+        resThumb.style.transform = `rotate(${kept[0].rot}deg)`;
+        resThumb.classList.remove('hidden');
+      }
+
+      editorView.classList.add('hidden');
+      stickyBar.classList.add('hidden');
+      resultView.classList.remove('hidden');
+      saveBtn.disabled = false;
+      statusEl.textContent = '';
+      window.scrollTo(0, 0);
+    };
+
+    function triggerDownload() {
+      if (!lastResult) return;
+      const url = URL.createObjectURL(lastResult.blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = lastResult.filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    document.getElementById('downloadBtn').onclick = triggerDownload;
+    document.getElementById('shareBtn').onclick = async () => {
+      if (!lastResult) return;
+      const file = new File([lastResult.blob], lastResult.filename, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: lastResult.filename }); return; } catch {}
+      }
+      triggerDownload();
+    };
+    document.getElementById('againBtn').onclick = () => {
+      resultView.classList.add('hidden');
+      editorView.classList.remove('hidden');
+      stickyBar.classList.remove('hidden');
+    };
+  </script>
+</body>
+</html>
