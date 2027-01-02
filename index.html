@@ -120,10 +120,6 @@
     .theme-merge .upload-icon { background: var(--red-soft); color: var(--red-text); }
     .theme-merge .choose-btn, .theme-merge .action-btn { background: var(--red); }
 
-    .theme-split .action-btn { background: var(--accent); }
-    .theme-split .action-btn:disabled { background: rgba(37, 99, 235, 0.25); color: rgba(255,255,255,0.65); border-color: rgba(37, 99, 235, 0.35); }
-    [data-theme="light"] .theme-split .action-btn:disabled { background: #e2e8f0; color: #64748b; border-color: #cbd5e1; }
-
     .theme-img2pdf .ws-icon { background: var(--orange-soft); color: var(--orange-text); }
     .theme-img2pdf .upload-box { border-color: rgba(234, 88, 12, 0.55); background: linear-gradient(180deg, rgba(194, 65, 12, 0.08), var(--surface)); }
     .theme-img2pdf .upload-icon { background: var(--orange-soft); color: var(--orange-text); }
@@ -175,14 +171,6 @@
     .action-btn:disabled { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); cursor: not-allowed; }
     .status { text-align: center; font-size: 13px; color: var(--accent); min-height: 20px; font-weight: 500; }
 
-    /* Thumbnails / Page Grid */
-    .thumbs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
-    .thumb-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .thumb-card.deleted { opacity: 0.4; }
-    .thumb-card img { width: 100%; height: 130px; object-fit: contain; background: #fff; border-radius: 4px; transition: transform 0.2s; }
-    .thumb-actions { display: flex; gap: 4px; width: 100%; }
-    .thumb-actions button { flex: 1; padding: 5px; font-size: 11px; }
-
     /* Organize & Rotate 2-Column Editor Grid */
     .org-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .org-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
@@ -192,18 +180,6 @@
     .org-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); font-weight: 600; }
     .org-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .org-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-
-    /* Split PDF Selectable Thumbnail Grid */
-    .split-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .split-card { position: relative; background: var(--surface-2); border: 2px solid var(--border); border-radius: 14px; padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: border-color 0.15s, background 0.15s; }
-    .split-card.selected { border-color: var(--accent); background: var(--blue-soft); }
-    .split-check { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--muted); background: rgba(13, 17, 23, 0.55); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; }
-    .split-card.selected .split-check { border-color: var(--accent); background: var(--accent); }
-    .split-card img { width: 100%; height: 165px; object-fit: contain; background: #fff; border-radius: 6px; }
-    .split-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
-    .split-meta span:first-child { font-weight: 700; color: var(--text); }
-    .split-meta span:last-child { color: var(--muted); font-size: 11.5px; }
-    .split-card.selected .split-meta span:last-child { color: var(--blue-text); font-weight: 600; }
 
     /* Signature Pad & Live Page Preview */
     .sig-pad-wrap { position: relative; border: 2px dashed var(--border); border-radius: 14px; background: var(--surface-2); overflow: hidden; }
@@ -221,7 +197,6 @@
     .step-item { display: flex; gap: 12px; align-items: flex-start; }
     .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--green-bg); color: var(--green); font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
     .step-num.red { background: var(--red-soft); color: var(--red-text); }
-    .step-num.blue { background: var(--blue-soft); color: var(--blue-text); }
     .step-num.orange { background: var(--orange-soft); color: var(--orange-text); }
     .why-item { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--muted); }
 
@@ -532,10 +507,10 @@
     /* ================= TOOLS REGISTRY ================= */
     const TOOLS = [
       { id: 'merge',     cat: 'organize', icon: '🧩', name: 'Merge PDF',       desc: 'Add PDFs, reorder by dragging or arrows, and combine into one.',           accept: 'application/pdf', multiple: true,  btn: '+ Choose PDF Files', uploadTitle: 'Select PDF files to merge', uploadHint: 'Tap below to choose 2 or more PDFs, or drop them here.' },
-      { id: 'split',     cat: 'organize', icon: '✂️', name: 'Split PDF',       desc: 'Tap page thumbnails or type ranges like 1-3, 5 to save a new PDF.',        accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File',  uploadTitle: 'Select a PDF to split',     uploadHint: 'Choose a PDF from your device to preview and pick pages.' },
+      { id: 'split',     cat: 'organize', icon: '✂️', name: 'Split PDF',       desc: 'Tap page thumbnails or type ranges like 1-3, 5 to save a new PDF.',        accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
       { id: 'organize',  cat: 'organize', icon: '🔄', name: 'Rotate & Delete', desc: 'Rotate individual pages, reorder them, or delete pages you do not need.',  accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File',  uploadTitle: 'Select a PDF to organize',  uploadHint: 'Choose a PDF from your device to rotate, reorder, or delete pages.' },
       { id: 'img2pdf',   cat: 'convert',  icon: '📷', name: 'Images to PDF',   desc: 'Reorder photos, pick portrait or landscape, and export a clean PDF.',       accept: 'image/*',         multiple: true,  btn: '+ Choose Photos',    uploadTitle: 'Select photos to convert',  uploadHint: 'Choose JPG or PNG images from your gallery or files.' },
-      { id: 'pdf2img',   cat: 'convert',  icon: '🖼️', name: 'PDF to Images',   desc: 'Convert every page of a PDF into high-quality PNG images.',                 accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
+      { id: 'pdf2img',   cat: 'convert',  icon: '🖼️', name: 'PDF to Images',   desc: 'Render crisp PNG or JPG images and save individually or all in a ZIP.',    accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
       { id: 'watermark', cat: 'stamp',    icon: '💧', name: 'Add Watermark',   desc: 'Stamp CONFIDENTIAL, DRAFT, or custom text with opacity & angle.',           accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
       { id: 'numbers',   cat: 'stamp',    icon: '🔢', name: 'Page Numbers',    desc: 'Add clean page numbers to the top or bottom of every page.',                accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' },
       { id: 'sign',      cat: 'stamp',    icon: '✍️', name: 'Sign PDF',        desc: 'Create your signature, tap or drag to place it, and save your signed PDF.', accept: 'application/pdf', multiple: false, btn: '+ Choose PDF File' }
@@ -586,7 +561,7 @@
       currentTool = null; mergeItems = []; imgItems = []; currentPdfBytes = null;
       fileInput.value = ''; toolPanel.innerHTML = ''; toolExtraInfo.innerHTML = '';
       toolPanel.classList.add('hidden'); uploadBox.classList.remove('hidden'); statusMsg.textContent = '';
-      workspaceView.classList.remove('theme-merge', 'theme-split', 'theme-img2pdf', 'theme-organize');
+      workspaceView.classList.remove('theme-merge', 'theme-img2pdf', 'theme-organize');
       showOnly(homeView);
     }
     document.getElementById('backBtn').onclick = goHome;
@@ -594,6 +569,9 @@
     document.querySelectorAll('[data-gohome]').forEach(b => b.onclick = goHome);
 
     function openTool(tool) {
+      if (tool.id === 'pdf2img') { window.location.href = './pdf-to-image.html'; return; }
+      if (tool.id === 'split')   { window.location.href = './split.html'; return; }
+
       currentTool = tool; mergeItems = []; imgItems = []; currentPdfBytes = null;
       imgOpts = { orient: 'portrait', size: 'a4', margin: 'small' };
       fileInput.value = ''; fileInput.accept = tool.accept; fileInput.multiple = tool.multiple;
@@ -604,13 +582,11 @@
       chooseBtnLabel.textContent = tool.btn;
       toolPanel.innerHTML = ''; toolPanel.classList.add('hidden');
       uploadBox.classList.remove('hidden'); statusMsg.textContent = '';
-      workspaceView.classList.remove('theme-merge', 'theme-split', 'theme-img2pdf', 'theme-organize');
+      workspaceView.classList.remove('theme-merge', 'theme-img2pdf', 'theme-organize');
       if (tool.id === 'merge') workspaceView.classList.add('theme-merge');
-      if (tool.id === 'split') workspaceView.classList.add('theme-split');
       if (tool.id === 'img2pdf') workspaceView.classList.add('theme-img2pdf');
       if (tool.id === 'organize') workspaceView.classList.add('theme-organize');
       toolExtraInfo.innerHTML = tool.id === 'merge' ? getMergeInfoHTML()
-        : tool.id === 'split' ? getSplitInfoHTML()
         : tool.id === 'img2pdf' ? getImg2PdfInfoHTML()
         : tool.id === 'sign' ? getSignInfoHTML() : '';
       showOnly(workspaceView);
@@ -666,9 +642,7 @@
           currentFileName = file.name;
           currentPdfBytes = new Uint8Array(await file.arrayBuffer());
           uploadBox.classList.add('hidden'); toolPanel.classList.remove('hidden');
-          if (currentTool.id === 'split') await renderSplitUI();
-          else if (currentTool.id === 'organize') await renderOrganizeUI();
-          else if (currentTool.id === 'pdf2img') await renderPdf2ImgUI();
+          if (currentTool.id === 'organize') await renderOrganizeUI();
           else if (currentTool.id === 'watermark') renderWatermarkUI();
           else if (currentTool.id === 'numbers') renderNumbersUI();
           else if (currentTool.id === 'sign') await renderSignUI();
@@ -761,142 +735,7 @@
       mergeItems.splice(idx, 1); if (!mergeItems.length) { openTool(currentTool); return; } renderMergeUI();
     };
 
-    /* ================= 2. SPLIT PDF ================= */
-    function getSplitInfoHTML() {
-      return `
-        <div style="display:flex; flex-direction:column; gap:16px; margin-top:8px;">
-          <div class="info-card">
-            <h3>Split PDF Online Free — Extract Pages from PDF</h3>
-            <p>Pull out a single invoice, select specific chapters, or remove extra appendix pages from a large PDF in seconds. Doc-Scan Studio renders clear thumbnails locally so you always pick the exact pages you want.</p>
-          </div>
-          <div class="info-card">
-            <h3>How to Use Split PDF</h3>
-            <div class="step-item"><div class="step-num blue">1</div><div><strong style="font-size:14px;">Open your PDF document</strong><p>Tap Choose PDF File to load your document locally and generate fast preview thumbnails for every page.</p></div></div>
-            <div class="step-item"><div class="step-num blue">2</div><div><strong style="font-size:14px;">Pick pages or type ranges</strong><p>Tap individual thumbnails, use quick Odd or Even presets, or type ranges like 1-3, 5 into the input box.</p></div></div>
-            <div class="step-item"><div class="step-num blue">3</div><div><strong style="font-size:14px;">Extract your new PDF</strong><p>Review the selected page count, name your output file, and download the extracted PDF immediately.</p></div></div>
-          </div>
-          <div class="info-card">
-            <h3>Why Use Doc-Scan Studio?</h3>
-            <div class="why-item"><span>🛡️</span><span>Zero server uploads—confidential PDFs stay strictly on your own device.</span></div>
-            <div class="why-item"><span>🛡️</span><span>Bidirectional sync between typed page ranges and tapped thumbnail previews.</span></div>
-            <div class="why-item"><span>🛡️</span><span>Instant extraction with no waiting queues, daily caps, or watermarks.</span></div>
-          </div>
-          <div class="info-card">
-            <h3>Split PDF FAQ</h3>
-            <div class="faq-list">
-              <div class="faq-item open"><button type="button" class="faq-q"><span>What page range format should I enter?</span><span class="faq-chev">›</span></button><div class="faq-a">Use commas and hyphens such as 1-3, 5, 8-10. Invalid or out-of-range numbers are ignored automatically before extraction.</div></div>
-              <div class="faq-item"><button type="button" class="faq-q"><span>Does splitting a PDF modify my original file?</span><span class="faq-chev">›</span></button><div class="faq-a">Never. Your original file remains untouched on your device and Doc-Scan Studio creates a brand-new PDF containing only your chosen pages.</div></div>
-              <div class="faq-item"><button type="button" class="faq-q"><span>Can I extract just one page from a PDF?</span><span class="faq-chev">›</span></button><div class="faq-a">Yes. Tap any single page thumbnail (or type its number) and download it as a standalone PDF file.</div></div>
-            </div>
-          </div>
-        </div>`;
-    }
-
-    async function renderSplitUI() {
-      const doc = await PDFLib.PDFDocument.load(currentPdfBytes);
-      const total = doc.getPageCount();
-      const defaultOut = currentFileName.replace(/\.pdf$/i, '') + '-split.pdf';
-      let selectedSet = new Set();
-
-      toolPanel.innerHTML = `
-        <div class="file-row">
-          <span class="file-row-name">${currentFileName} · ${total} page${total > 1 ? 's' : ''}</span>
-          <label for="fileInput" class="mini-btn">Change PDF</label>
-        </div>
-        <div class="sub-card">
-          <div class="field"><label>Page ranges to extract</label><input type="text" id="splitRange" class="text-input" placeholder="e.g. 1-3, 5" /></div>
-          <p style="font-size:12.5px; color:var(--muted);">Type ranges like <strong>1-3, 5</strong> or tap page thumbnails below.</p>
-          <div class="pill-row">
-            <button type="button" class="pill-btn" id="spAll">Select All</button>
-            <button type="button" class="pill-btn" id="spOdd">Odd</button>
-            <button type="button" class="pill-btn" id="spEven">Even</button>
-            <button type="button" class="pill-btn" id="spClear">Clear</button>
-          </div>
-        </div>
-        <div class="split-grid" id="splitGrid"></div>
-        <div class="sub-card"><div class="field"><label>Output filename</label><input type="text" id="splitOutName" class="text-input" value="${defaultOut}" /></div></div>
-        <button class="action-btn" id="doSplit" disabled>✂️ Select pages to extract</button>`;
-
-      const rangeInput = document.getElementById('splitRange');
-      const grid = document.getElementById('splitGrid');
-      const doSplitBtn = document.getElementById('doSplit');
-
-      function setToRangeString(set) {
-        const arr = Array.from(set).sort((a, b) => a - b);
-        if (!arr.length) return '';
-        const ranges = [];
-        let start = arr[0], prev = arr[0];
-        for (let i = 1; i < arr.length; i++) {
-          if (arr[i] === prev + 1) prev = arr[i];
-          else { ranges.push(start === prev ? `${start}` : `${start}-${prev}`); start = prev = arr[i]; }
-        }
-        ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
-        return ranges.join(', ');
-      }
-      function parseRangeString(str) {
-        const s = new Set();
-        str.split(',').forEach(part => {
-          const p = part.trim(); if (!p) return;
-          if (p.includes('-')) {
-            const [a, b] = p.split('-').map(Number);
-            if (!isNaN(a) && !isNaN(b)) for (let i = Math.max(1, Math.min(a, b)); i <= Math.min(total, Math.max(a, b)); i++) s.add(i);
-          } else { const n = Number(p); if (!isNaN(n) && n >= 1 && n <= total) s.add(n); }
-        });
-        return s;
-      }
-      function syncUI(updateInput = true) {
-        if (updateInput) rangeInput.value = setToRangeString(selectedSet);
-        grid.querySelectorAll('.split-card').forEach(card => {
-          const isSel = selectedSet.has(Number(card.dataset.pg));
-          card.classList.toggle('selected', isSel);
-          card.querySelector('.split-check').textContent = isSel ? '✓' : '';
-          card.querySelector('.split-status').textContent = isSel ? 'Selected' : 'Tap';
-        });
-        const count = selectedSet.size;
-        doSplitBtn.disabled = count === 0;
-        doSplitBtn.textContent = count > 0 ? `✂️ Extract ${count} Page${count > 1 ? 's' : ''} & Save` : '✂️ Select pages to extract';
-      }
-
-      statusMsg.textContent = 'Rendering page thumbnails...';
-      const thumbs = [];
-      if (typeof pdfjsLib !== 'undefined') {
-        const pdf = await pdfjsLib.getDocument({ data: currentPdfBytes.slice() }).promise;
-        for (let i = 1; i <= total; i++) {
-          const page = await pdf.getPage(i);
-          const vp = page.getViewport({ scale: 0.45 });
-          const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
-          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-          thumbs.push(c.toDataURL('image/jpeg', 0.78));
-        }
-      }
-      statusMsg.textContent = '';
-
-      for (let i = 1; i <= total; i++) {
-        const card = document.createElement('div'); card.className = 'split-card'; card.dataset.pg = i;
-        card.innerHTML = `<div class="split-check"></div>
-          ${thumbs[i - 1] ? `<img src="${thumbs[i - 1]}" alt="Page ${i}" />` : `<div style="height:165px; display:flex; align-items:center; justify-content:center; background:#fff; color:#333; border-radius:6px;">Page ${i}</div>`}
-          <div class="split-meta"><span>Page ${i}</span><span class="split-status">Tap</span></div>`;
-        card.onclick = () => { if (selectedSet.has(i)) selectedSet.delete(i); else selectedSet.add(i); syncUI(true); };
-        grid.appendChild(card);
-      }
-      rangeInput.addEventListener('input', () => { selectedSet = parseRangeString(rangeInput.value); syncUI(false); });
-      document.getElementById('spAll').onclick = () => { selectedSet = new Set(Array.from({ length: total }, (_, i) => i + 1)); syncUI(true); };
-      document.getElementById('spOdd').onclick = () => { selectedSet = new Set(Array.from({ length: total }, (_, i) => i + 1).filter(n => n % 2 === 1)); syncUI(true); };
-      document.getElementById('spEven').onclick = () => { selectedSet = new Set(Array.from({ length: total }, (_, i) => i + 1).filter(n => n % 2 === 0)); syncUI(true); };
-      document.getElementById('spClear').onclick = () => { selectedSet.clear(); syncUI(true); };
-      doSplitBtn.onclick = async () => {
-        const indices = Array.from(selectedSet).sort((a, b) => a - b).map(n => n - 1);
-        if (!indices.length) return;
-        statusMsg.textContent = 'Extracting pages...';
-        const out = await PDFLib.PDFDocument.create();
-        (await out.copyPages(doc, indices)).forEach(p => out.addPage(p));
-        const outName = (document.getElementById('splitOutName').value.trim() || defaultOut).replace(/(\.pdf)?$/i, '.pdf');
-        downloadBytes(await out.save(), outName);
-        statusMsg.textContent = `Done! Extracted ${indices.length} page(s).`;
-      };
-    }
-
-    /* ================= 3. ORGANIZE / ROTATE & DELETE (UPGRADED) ================= */
+    /* ================= 2. ORGANIZE / ROTATE & DELETE ================= */
     async function renderOrganizeUI() {
       statusMsg.textContent = 'Rendering page previews...';
       const pdf = await pdfjsLib.getDocument({ data: currentPdfBytes.slice() }).promise;
@@ -989,7 +828,7 @@
       drawOrganizeGrid();
     };
 
-    /* ================= 4. IMAGES TO PDF ================= */
+    /* ================= 3. IMAGES TO PDF ================= */
     function getImg2PdfInfoHTML() {
       return `
         <div style="display:flex; flex-direction:column; gap:16px; margin-top:8px;">
@@ -1122,26 +961,7 @@
       });
     }
 
-    /* ================= 5. PDF TO IMAGES ================= */
-    async function renderPdf2ImgUI() {
-      statusMsg.textContent = 'Converting PDF pages to PNG...';
-      const pdf = await pdfjsLib.getDocument({ data: currentPdfBytes.slice() }).promise;
-      toolPanel.innerHTML = `<div class="thumbs-grid" id="p2iGrid"></div>`;
-      const grid = document.getElementById('p2iGrid');
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const vp = page.getViewport({ scale: 1.8 });
-        const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
-        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-        const dataUrl = c.toDataURL('image/png');
-        const card = document.createElement('div'); card.className = 'thumb-card';
-        card.innerHTML = `<img src="${dataUrl}" /><a href="${dataUrl}" download="page_${i}.png" class="mini-btn" style="text-decoration:none; width:100%; text-align:center;">⬇ Page ${i} PNG</a>`;
-        grid.appendChild(card);
-      }
-      statusMsg.textContent = `Converted ${pdf.numPages} page(s). Tap any page to download PNG.`;
-    }
-
-    /* ================= 6. ADD WATERMARK ================= */
+    /* ================= 4. ADD WATERMARK ================= */
     function renderWatermarkUI() {
       let wmColor = '#dc2626';
       toolPanel.innerHTML = `
@@ -1191,7 +1011,7 @@
       };
     }
 
-    /* ================= 7. PAGE NUMBERS ================= */
+    /* ================= 5. PAGE NUMBERS ================= */
     function renderNumbersUI() {
       toolPanel.innerHTML = `
         <div class="file-row"><span class="file-row-name">${currentFileName}</span></div>
@@ -1215,7 +1035,7 @@
       };
     }
 
-    /* ================= 8. SIGN PDF ================= */
+    /* ================= 6. SIGN PDF ================= */
     function getSignInfoHTML() {
       return `
         <div style="display:flex; flex-direction:column; gap:16px; margin-top:8px;">
